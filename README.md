@@ -11,6 +11,9 @@ repository has the source code, the documentation, and ready-made
 [releases](https://github.com/kirklandsig/halo-ce-anbernic-rg35xx/releases/latest) that need only your disc image: they hold no game
 data.
 
+**More native ports for these handhelds** (Mario Kart 7, Super Smash Bros. Brawl, New Super Mario Bros. Wii, Super Mario Galaxy and
+Super Mario 3D Land) are in [h700-ports](https://github.com/kirklandsig/h700-ports).
+
 - Game: Halo: Combat Evolved, Xbox build 01.01.14.2342, decompiled to C.
 - Target: Anbernic RG35XX H and other Allwinner H700 retro handhelds running
   Knulli (a Batocera fork), release Gladiator II.
