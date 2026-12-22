@@ -3368,7 +3368,7 @@ index 5106c542..eeee0917 100644
  down); each machine logs every player's position, health and shields,
  where they aim and face, their animation state and how hard they move,
 diff --git a/port/linux/README.md b/port/linux/README.md
-index def58c7f..73e24189 100644
+index def58c7f..4a6e4657 100644
 --- a/port/linux/README.md
 +++ b/port/linux/README.md
 @@ -212,6 +212,8 @@ gamepads' only.
@@ -3547,9 +3547,16 @@ index def58c7f..73e24189 100644
    - The host counts one vote for each internet address (for internet
      play, the real address of the player, not the address of the tunnel).
      Two machines at one address, or with one hardware id, have one vote.
-@@ -1139,8 +1222,11 @@ Other changes:
+@@ -1134,13 +1217,18 @@ Other changes:
+ | `scenario/scenario.c` | The BSP connection tables have names, not MSVC offsets. |
+ | `rasterizer/xbox/rasterizer_xbox_environment_fog.c` | A local pointer gets its value from the file-scope array with the same name. |
+ | `game/player_control.c` | The mouse aims the player on controller 1 directly. |
++| `game/player_queues_new.c` | A missing update stops movement and preserves one-shot buttons. A packet can contain both a release and another press. The host and clients replay those changes in order, including the keyboard action modifier. The queue holds four changes. On overflow the latest state replaces the last pending change. A new player in a reused slot starts with empty input and relay history. |
+ | `sound/game_sound.c` | The game calculates the obstruction of each sound one time for each tick, not for each frame. |
+ | `cseries/errors.c` | `debug.txt` stays open between lines. |
  | `networking/`, `game/`, `interface/`, `bungie_net/network/` and the pools of objects, effects and sounds | The system link limits and the memory for them. |
  | `game/`, `objects/`, `units/`, `networking/` | The distributed netcode. Refer to `NETCODE.md`. |
++| `units/units.c` | When a host update moves a weapon away, the co-op client clears its stale current and desired selections before changing weapons. A disconnected weapon without a parent may still be in storage, so it remains a valid selection. |
  | `cache/cache_files.c` | When a map's tags load and unload, the port finds the bitmaps that the high-res HUD replaces (`game/hud_hires_tags.c`), and adds the tags of the menus to the menus' map (`game/menu_tags.c`). |
 +| `hs/hs_runtime.c`, `hs/object_lists.c`, `units/units.c`, `objects/scenery.c` | A script that holds an object or a list that no longer exists gets none, not a crash: a global, a function's result or an argument with a deleted object's index is none, and walking a list passes over the objects that are gone. `list_count` still counts them. |
  | `interface/ui_widget.c`, `interface/ui_widget_event_handler_functions.c`, `interface/ui_widget_game_data_input_functions.c` | The main menu is the PC version's from `port/assets/menus` (`display.menus`); the menus' widgets can call the port's functions (`game/menu_functions.c`) and send the PC version's custom activation event; the widgets' memory is 256 KB, not 16 KB; the main menu and Multiplayer clear co-op's controllers, so that a gamepad going back to controller 1 is not a controller unplugged; the lobby's split screen players leave alone, and one who quits in game is not joined to the next game (`interface/player_ui.c`). |
@@ -3559,10 +3566,11 @@ index def58c7f..73e24189 100644
  | `input/input_abstraction.c`, `game/player_control.c`, `game/players.c`, `game/player_queues_new.c`, `units/units.h` | The keyboard and mouse's actions (`src/xinput_sdl.c`, `include/halo_keyboard.h`) join controller 1's game controls; their reload key reloads on its own, and their action key only acts (a control flag of the port's, sent with the player's action, stops the reload the controller's X falls back to). |
  | `sound/sound_manager.c`, `interface/hud.c`, `game/game_engine.c` | The music's and the other sounds' volumes; the HUD's and the scoreboard's settings are read again when Settings changes them. |
  | `rasterizer/xbox/rasterizer_xbox_shadows.c` | With larger shadow maps (`display.shadow_resolution`), the blur's taps stay half a texel apart, and more passes widen it to cover the same part of the map as on the Xbox. |
-@@ -1160,6 +1246,7 @@ Other changes:
+@@ -1160,6 +1248,8 @@ Other changes:
  | `cache/cache_files.c`, `networking/network_client_manager.c`, `networking/network_server_manager.c`, `networking/network_server_message_handler.c`, `main/main.c`, `interface/interface.c` | Map sharing (`game/map_share.c`): a client that does not have the game's Custom Edition map asks the host for it instead of leaving, is not given time to precache it until it has it, and adds its players to a game in progress only then; the host gives the game's map its own name and its version (its hash's start), takes the requests from any machine in the game, lobby too, and does not drop a machine that downloads; the transfers run each frame, and their progress is drawn over the screen. |
  | `cutscene/cinematics.c` | A scenario's titles (some Custom Edition maps show their name for the whole game) are not drawn over a menu, as the letterbox is not: the screen's overlays are drawn after the players' menus. |
  | `tag_files/tag_groups.h` | `TAG_BLOCK_GET_ELEMENT` returns an element in the block without a call, and calls `tag_block_get_element_with_size` for anything else. |
++| `cseries/cseries.h` | The port converts the absolute datum index to a four-byte long. Calls with an integer format specifier pass an int. Expressions that add the index to a simulation clock use a wide intermediate so the sum can cross the signed 32-bit limit. |
 +| `game/players.c`, `networking/network_server_manager.c` | Bots (`game/bots.c`, `bots.count`): the lobby of a local Slayer game takes the bot players, each the one player of a machine of its own that no real machine is, and every tick their actions come from `game/bots.c` instead of their empty queues. Nothing changes in a system link or internet game. |
  | `input/input_xbox.c`, `physics/collision_usage.c` | The clock is read only for a button held, and for collision tests only when their times are shown: a read of the clock is slow in a browser. |
  
@@ -9696,7 +9704,7 @@ index 9414ea11..1d12157e 100644
  		if (build.failed)
  			goto failed;
 diff --git a/port/linux/game/network_actors.c b/port/linux/game/network_actors.c
-index 89f9740f..620f0f1e 100644
+index 89f9740f..a548fce3 100644
 --- a/port/linux/game/network_actors.c
 +++ b/port/linux/game/network_actors.c
 @@ -43,6 +43,7 @@ an AI unit the same way it kills a player's.
@@ -9738,6 +9746,15 @@ index 89f9740f..620f0f1e 100644
  		{
  			host_actors[index--] = host_actors[--host_actor_count];
  			continue;
+@@ -775,7 +778,7 @@ void network_actors_host_tick(
+ 			struct distributed_actor_state const *state = &states[index];
+ 			short period = network_objects_send_period(machine_index, &state->position);
+ 
+-			if (!urgent[index] && (now + DATUM_INDEX_TO_ABSOLUTE_INDEX(state->unit_index)) % period != 0)
++			if (!urgent[index] && ((long long)now + DATUM_INDEX_TO_ABSOLUTE_INDEX(state->unit_index)) % period != 0)
+ 				continue;
+ 			message.states[count++] = *state;
+ 			if (count == MAXIMUM_ENTRIES_PER_MESSAGE || count == DATAGRAM_ENTRIES(struct distributed_actor_state))
 diff --git a/port/linux/game/network_aim_assist.c b/port/linux/game/network_aim_assist.c
 new file mode 100644
 index 00000000..2580f613
@@ -11354,7 +11371,7 @@ index 3ed444a5..22c3dd24 100644
  	for (player_index = 0; player_index < DAMAGE_RATE_CACHE_SIZE; player_index++)
  		damage_rate_cache[player_index].source_index = NONE;
 diff --git a/port/linux/game/network_distributed.c b/port/linux/game/network_distributed.c
-index d53964cc..25501e37 100644
+index d53964cc..caf70784 100644
 --- a/port/linux/game/network_distributed.c
 +++ b/port/linux/game/network_distributed.c
 @@ -19,8 +19,9 @@ rest as the host has it:
@@ -13429,7 +13446,17 @@ index d53964cc..25501e37 100644
  		if (input->host_time != NONE && (host_time == NONE || input->host_time > host_time))
  			host_time = input->host_time;
  	}
-@@ -3288,42 +4546,39 @@ static void distributed_send_game_state(
+@@ -2509,7 +3767,8 @@ static boolean distributed_relayed_action_from(
+ 	relayed->desired_zoom_level = (signed char)MIN(action->desired_zoom_level, 127);
+ 	for (history = 0; history < DISTRIBUTED_INPUT_HISTORY; history++)
+ 	{
+-		struct player_action const *past = recent[history] && player_index < recent_counts[history] ?
++		struct player_action const *past = recent[history] && player_index < recent_counts[history] &&
++			update_server_input_history_valid(player_index, distributed_host_update_number - history) ?
+ 			&recent[history][player_index] : NULL;
+ 
+ 		relayed->control_flags[history] = past ? (unsigned short)past->control_flags : 0;
+@@ -3288,42 +4547,39 @@ static void distributed_send_game_state(
  
  /* ---------- the game */
  
@@ -13488,7 +13515,7 @@ index d53964cc..25501e37 100644
  	for (player_index = 0; player_index < MAXIMUM_TRACKED_PLAYERS; player_index++)
  	{
  		distributed_deaths[player_index].dead_since = NONE;
-@@ -3331,18 +4586,22 @@ void network_distributed_new_game(
+@@ -3331,18 +4587,22 @@ void network_distributed_new_game(
  		distributed_sent_units[player_index].unit_index = NONE;
  		distributed_sent_units[player_index].vehicle_index = NONE;
  		distributed_sent_units[player_index].seat_index = NONE;
@@ -13519,7 +13546,7 @@ index d53964cc..25501e37 100644
  	}
  	for (sender = 0; sender < MAXIMUM_LOCAL_PLAYERS; sender++)
  	{
-@@ -3352,20 +4611,84 @@ void network_distributed_new_game(
+@@ -3352,20 +4612,84 @@ void network_distributed_new_game(
  			distributed_own_positions[sender][type].unit_index = NONE;
  		}
  	}
@@ -13608,7 +13635,7 @@ index d53964cc..25501e37 100644
  	network_votekick_new_game();
  }
  
-@@ -3399,8 +4722,18 @@ void network_distributed_tick(
+@@ -3399,8 +4723,18 @@ void network_distributed_tick(
  		decided first: the damage goes where the players it hurt do), and a
  		kill's statistics before the kill, so that a client announcing it
  		counts it (a double kill, a killing spree) */
@@ -13628,7 +13655,7 @@ index d53964cc..25501e37 100644
  		profile_scope(distributed_tick_objects_host_tick_section, network_objects_host_tick();)
  		profile_scope(distributed_tick_plan_players_section, distributed_host_plan_players();)
  		profile_scope(distributed_tick_damage_host_tick_section, network_damage_host_tick();)
-@@ -3439,6 +4772,61 @@ void network_distributed_tick(
+@@ -3439,6 +4773,61 @@ void network_distributed_tick(
  	distributed_machines.valid = FALSE;
  }
  
@@ -13690,7 +13717,7 @@ index d53964cc..25501e37 100644
  /* whether an unreliable message of the kind is older than one had already
  (then it is dropped: the newer has overtaken it) */
  static boolean distributed_message_stale(
-@@ -3960,6 +5348,79 @@ not overtaken by the newer damage sent with the ticks since
+@@ -3960,6 +5349,79 @@ not overtaken by the newer damage sent with the ticks since
  (distributed_message_stale) */
  static boolean distributed_handling_batch;
  
@@ -13770,7 +13797,7 @@ index d53964cc..25501e37 100644
  /* a message of the distributed kind; machine_index is the sender's on the
  host, NONE on a client */
  void network_distributed_handle_message(
-@@ -3973,6 +5434,21 @@ void network_distributed_handle_message(
+@@ -3973,6 +5435,21 @@ void network_distributed_handle_message(
  	word entry_size;
  
  	/* (voice chat's, in the lobby too: network_voice.c) */
@@ -13792,7 +13819,7 @@ index d53964cc..25501e37 100644
  	if (network_voice_handles_message(message, size))
  	{
  		network_voice_handle_message(machine_index, message, size);
-@@ -3990,6 +5466,16 @@ void network_distributed_handle_message(
+@@ -3990,6 +5467,16 @@ void network_distributed_handle_message(
  	if (size < sizeof(header) || !game_in_progress())
  		return;
  	csmemcpy(&header, message, sizeof(header));
@@ -13809,7 +13836,7 @@ index d53964cc..25501e37 100644
  	/* a tick's messages in one: each as if it came alone */
  	if (header.type == _distributed_message_batch)
  	{
-@@ -4047,12 +5533,14 @@ void network_distributed_handle_message(
+@@ -4047,12 +5534,14 @@ void network_distributed_handle_message(
  	case _distributed_message_player_inputs: entry_size = sizeof(struct distributed_player_input); break;
  	case _distributed_message_relayed_actions: entry_size = DISTRIBUTED_RELAYED_ACTION_MINIMUM_SIZE; break;
  	case _distributed_message_game_state:
@@ -13825,7 +13852,7 @@ index d53964cc..25501e37 100644
  	default: entry_size = network_objects_entry_size(header.type); break;
  	}
  	if (header.type == 0 || header.type >= NUMBER_OF_DISTRIBUTED_MESSAGES ||
-@@ -4077,6 +5565,15 @@ void network_distributed_handle_message(
+@@ -4077,6 +5566,15 @@ void network_distributed_handle_message(
  	}
  	distributed_statistics.received++;
  
@@ -13841,7 +13868,7 @@ index d53964cc..25501e37 100644
  	/* (each kind from the host, or from a client) */
  	switch (header.type)
  	{
-@@ -4088,18 +5585,32 @@ void network_distributed_handle_message(
+@@ -4088,18 +5586,32 @@ void network_distributed_handle_message(
  	case _distributed_message_player_inputs:
  	case _distributed_message_coop_skip_vote:
  	case _distributed_message_votekick:
@@ -13878,7 +13905,7 @@ index d53964cc..25501e37 100644
  	if ((distributed_handling_batch || header.type != _distributed_message_damage_events) &&
  		distributed_message_stale(machine_index, &header))
  	{
-@@ -4107,7 +5618,7 @@ void network_distributed_handle_message(
+@@ -4107,7 +5619,7 @@ void network_distributed_handle_message(
  	}
  	/* (the host: a client's clock, by its messages' ticks; and its players'
  	predictions not taken while its game runs fast) */
@@ -13887,7 +13914,7 @@ index d53964cc..25501e37 100644
  	{
  		distributed_note_client_clock(machine_index, header.game_time);
  		if ((header.type == _distributed_message_player_prediction ||
-@@ -4125,7 +5636,8 @@ void network_distributed_handle_message(
+@@ -4125,7 +5637,8 @@ void network_distributed_handle_message(
  			(byte const *)message + size, header.count);
  		break;
  	case _distributed_message_unit_states:
@@ -13897,7 +13924,7 @@ index d53964cc..25501e37 100644
  		break;
  	case _distributed_message_actor_states:
  		network_actors_handle_states(entries, header.count);
-@@ -4256,6 +5768,9 @@ void network_distributed_handle_message(
+@@ -4256,6 +5769,9 @@ void network_distributed_handle_message(
  
  		/* (its count 1: the client asks again, having failed to make one of
  		the host's objects) */
@@ -13907,7 +13934,7 @@ index d53964cc..25501e37 100644
  		network_objects_client_asked(machine_index, header.count != 0);
  		/* (a machine new at its index, which may have joined the game in
  		progress: every player's statistics and the game type's state, after
-@@ -4273,6 +5788,9 @@ void network_distributed_handle_message(
+@@ -4273,6 +5789,9 @@ void network_distributed_handle_message(
  	case _distributed_message_hit_reports:
  		network_damage_handle_reports(machine_index, entries, header.count);
  		break;
@@ -14124,7 +14151,7 @@ index 00000000..9aa31902
 +
 +#endif
 diff --git a/port/linux/game/network_objects.c b/port/linux/game/network_objects.c
-index 74081e53..5729ad3d 100644
+index 74081e53..524b9ee6 100644
 --- a/port/linux/game/network_objects.c
 +++ b/port/linux/game/network_objects.c
 @@ -48,8 +48,10 @@ same datum index (identifier and all), so that any message can name one:
@@ -14449,6 +14476,15 @@ index 74081e53..5729ad3d 100644
  		object_index = distributed_host_placed_object(absolute_index);
  		if (object_index == NONE || !TEST_FLAG(object_get(object_index)->object.flags, _object_at_rest_bit))
  			continue;
+@@ -1518,7 +1660,7 @@ static void distributed_host_send_states(
+ 				short period = own_vehicle != NONE ? OWN_VEHICLE_PERIOD_TICKS :
+ 					distributed_host_object_period(machine_number, &states[index].position);
+ 
+-				if ((game_time_get() + (own_vehicle != NONE ? 0 : DATUM_INDEX_TO_ABSOLUTE_INDEX(states[index].object_index))) %
++				if (((long long)game_time_get() + (own_vehicle != NONE ? 0 : DATUM_INDEX_TO_ABSOLUTE_INDEX(states[index].object_index))) %
+ 					period != 0)
+ 				{
+ 					continue;
 @@ -1595,6 +1737,39 @@ static void distributed_inventory_from_unit(
  	}
  }
@@ -32068,6 +32104,66 @@ index a40cf061..e5906c29 100644
  	if (memcmp(&state->Gamepad, &controllers[port].previous, sizeof(state->Gamepad)))
  	{
  		controllers[port].packet_number++;
+diff --git a/source/ai/actor_stimulus.c b/source/ai/actor_stimulus.c
+index bbcd2c0f..8dd57f20 100644
+--- a/source/ai/actor_stimulus.c
++++ b/source/ai/actor_stimulus.c
+@@ -862,7 +862,7 @@ void actor_stimulus_prop_acknowledged(
+ 					FALSE,
+ 					"%s %d: surprise %s: %s %sexp %s %sshoot %s (%.1f%c%.1f)",
+ 					actor_type_get_name((word)actor->meta.type),
+-					DATUM_INDEX_TO_ABSOLUTE_INDEX(actor_index),
++					(int)DATUM_INDEX_TO_ABSOLUTE_INDEX(actor_index),
+ 					surprise_names[surprise_level],
+ 					!combat_status ? "noncom" : "combat",
+ 					expected_acknowledgement ? "" : "un",
+diff --git a/source/ai/ai.c b/source/ai/ai.c
+index d78094b3..ce663d5e 100644
+--- a/source/ai/ai.c
++++ b/source/ai/ai.c
+@@ -1002,7 +1002,7 @@ boolean ai_handle_killing_spree(
+ 		}
+ 		else
+ 		{
+-			sprintf(description, "player%d", DATUM_INDEX_TO_ABSOLUTE_INDEX(player_index));
++			sprintf(description, "player%d", (int)DATUM_INDEX_TO_ABSOLUTE_INDEX(player_index));
+ 		}
+ 
+ 		console_printf(FALSE, "%s killing spree: %d", description, killing_spree_count);
+diff --git a/source/ai/ai_communication.c b/source/ai/ai_communication.c
+index 538c907d..bcf1c89e 100644
+--- a/source/ai/ai_communication.c
++++ b/source/ai/ai_communication.c
+@@ -3791,14 +3791,14 @@ void ai_communication_started(
+ 					sprintf(
+ 						string,
+ 						"player %d: ",
+-						DATUM_INDEX_TO_ABSOLUTE_INDEX(unit->unit.player_index));
++						(int)DATUM_INDEX_TO_ABSOLUTE_INDEX(unit->unit.player_index));
+ 				}
+ 				else
+ 				{
+ 					sprintf(
+ 						string,
+ 						"unit %04X: ",
+-						DATUM_INDEX_TO_ABSOLUTE_INDEX(unit_index));
++						(unsigned int)DATUM_INDEX_TO_ABSOLUTE_INDEX(unit_index));
+ 				}
+ 
+ 				sprintf(
+diff --git a/source/ai/encounters.c b/source/ai/encounters.c
+index 143bb7e6..e777c71c 100644
+--- a/source/ai/encounters.c
++++ b/source/ai/encounters.c
+@@ -1397,7 +1397,7 @@ void encounter_determine_pursuit_availability(
+ 			temporary,
+ 			"%s %04X: coord %d current %d/%d/%d max %d/%d/%d allow %c%c%c",
+ 			actor_type_get_name(actor->meta.type),
+-			DATUM_INDEX_TO_ABSOLUTE_INDEX(actor_index),
++			(unsigned int)DATUM_INDEX_TO_ABSOLUTE_INDEX(actor_index),
+ 			group_pursuit_controller,
+ 			searching_count,
+ 			fleeing_count,
 diff --git a/source/bungie_net/network/transport_endpoint.h b/source/bungie_net/network/transport_endpoint.h
 index b15f68b9..6f397f3b 100644
 --- a/source/bungie_net/network/transport_endpoint.h
@@ -32262,7 +32358,7 @@ index 00a408a6..27626145 100644
  		CloseHandle(self->source_file);
  		self->source_file = NULL;
 diff --git a/source/cseries/cseries.h b/source/cseries/cseries.h
-index 9dfa3dfd..46a06290 100644
+index 9dfa3dfd..67d93ce2 100644
 --- a/source/cseries/cseries.h
 +++ b/source/cseries/cseries.h
 @@ -115,12 +115,25 @@ data (csprintf of a bad index's name) was never evaluated in a release
@@ -32291,6 +32387,19 @@ index 9dfa3dfd..46a06290 100644
  #else
  #define match_assert(file, line, expr) if (!(expr)) { display_assert(#expr, MATCH_FILE(file), MATCH_LINE(line), TRUE); system_exit(-1); }
  #define match_vassert(file, line, expr, string) if (!(expr)) { display_assert(string, MATCH_FILE(file), MATCH_LINE(line), TRUE); system_exit(-1); }
+@@ -168,7 +181,11 @@ semicolon). */
+ #define VALID_INDEX(index, count) (index>=0 && index<count)
+ 
+ #define DATUM_INDEX_NEW(absolute_index, salt) ((absolute_index) | ((salt)<<SHORT_BITS))
+-#define DATUM_INDEX_TO_ABSOLUTE_INDEX(datum_index) ((datum_index)&UNSIGNED_SHORT_MAX)
++/* port: cast to long, 4 bytes as on the Xbox.
++UNSIGNED_LONG_MAX does not fit in an int,
++so clang and gcc make all constants of the limits enum long long.
++Without the cast, the index shifts the arguments after it in a printf-style call. */
++#define DATUM_INDEX_TO_ABSOLUTE_INDEX(datum_index) ((long)((datum_index)&UNSIGNED_SHORT_MAX))
+ #define DATUM_INDEX_TO_IDENTIFIER(datum_index) ((datum_index)>>SHORT_BITS)
+ 
+ /* ---------- fixed math */
 diff --git a/source/devices/device_machines.c b/source/devices/device_machines.c
 index 2d09966d..830ac9f1 100644
 --- a/source/devices/device_machines.c
@@ -32409,6 +32518,28 @@ index caebbc28..b6718856 100644
 +void machine_move_elevator_riders(long machine_index, real_point3d const *previous_position);
 +
  #endif // __DEVICE_MACHINES_H
+diff --git a/source/devices/devices.c b/source/devices/devices.c
+index 75246fa3..971e8c07 100644
+--- a/source/devices/devices.c
++++ b/source/devices/devices.c
+@@ -652,7 +652,7 @@ void device_render_debug(
+ 			sprintf(
+ 				string+csstrlen(string),
+ 				" (group %d desired %.2f)",
+-				DATUM_INDEX_TO_ABSOLUTE_INDEX(device->device.power_group_index),
++				(int)DATUM_INDEX_TO_ABSOLUTE_INDEX(device->device.power_group_index),
+ 				group->actual_value);
+ 		}
+ 
+@@ -670,7 +670,7 @@ void device_render_debug(
+ 			sprintf(
+ 				string+csstrlen(string),
+ 				" (group %d desired %.2f)",
+-				DATUM_INDEX_TO_ABSOLUTE_INDEX(device->device.position_group_index),
++				(int)DATUM_INDEX_TO_ABSOLUTE_INDEX(device->device.position_group_index),
+ 				group->actual_value);
+ 		}
+ 
 diff --git a/source/effects/effects.c b/source/effects/effects.c
 index 18691f49..3ee26fd4 100644
 --- a/source/effects/effects.c
@@ -33079,6 +33210,221 @@ index 5de8ef02..b5bd1aec 100644
  				final_local_time = game_time_globals->local_time + ticks_elapsed;
  				switch (game_connection())
  				{
+diff --git a/source/game/player_queues_new.c b/source/game/player_queues_new.c
+index 4f6317f6..f8f0bc3b 100644
+--- a/source/game/player_queues_new.c
++++ b/source/game/player_queues_new.c
+@@ -248,6 +248,15 @@ in only one packet between two of the host's ticks would be lost. Every
+ button seen since the host's last tick stays down for the next. */
+ static unsigned long update_server_pending_control_flags[MAXIMUM_NUMBER_OF_PLAYERS];
+ 
++/* Keep changes of the one-shot buttons in order. The other controls
++still take their latest value or a short press between two ticks. */
++struct distributed_buttons
++{
++	unsigned short held;
++	short count;
++	unsigned short changes[DISTRIBUTED_INPUT_HISTORY];
++};
++
+ /* the distributed netcode (port/linux/NETCODE.md): the latest action the
+ host relayed for each player, the update it is of, and the buttons of every
+ relayed update since this client's last tick */
+@@ -257,6 +266,7 @@ static struct
+ 	long update_number;
+ 	struct player_action action;
+ 	unsigned long pending_control_flags;
++	struct distributed_buttons buttons;
+ } update_client_relayed_actions[MAXIMUM_NUMBER_OF_PLAYERS];
+ 
+ /* ... the host: the last tick of each client machine's player's it has
+@@ -267,6 +277,8 @@ static struct
+ 	boolean valid;
+ 	long tick;
+ 	long received_time;
++	long first_update;
++	struct distributed_buttons buttons;
+ } update_server_distributed_inputs[MAXIMUM_NUMBER_OF_PLAYERS];
+ 
+ /* ... a client: each local player's last tick, its action, and the buttons
+@@ -391,10 +403,57 @@ void update_server_add_player(
+ 		"c:\\halo\\SOURCE\\game\\player_queues_new.c",
+ 		0xEB,
+ 		queue_index!=NONE);
++	if (queue_index!=NONE && DATUM_INDEX_TO_ABSOLUTE_INDEX(queue_index)<MAXIMUM_NUMBER_OF_PLAYERS)
++	{
++		long slot = DATUM_INDEX_TO_ABSOLUTE_INDEX(queue_index);
++
++		csmemset(&update_server_distributed_inputs[slot], 0, sizeof(update_server_distributed_inputs[slot]));
++		update_server_pending_control_flags[slot] = 0;
++		update_server_distributed_inputs[slot].first_update = update_server_globals.next_update_number_to_build;
++	}
+ 
+ 	return;
+ }
+ 
++/* Preserve a release between two presses even when one datagram covers
++both. The keyboard modifier belongs to the action's rising edge. If a
++receiver falls more than a history behind, retain the oldest outstanding
++changes and finish at the newest state. */
++static void distributed_queue_buttons(
++	struct distributed_buttons *buttons,
++	unsigned short flags)
++{
++	unsigned short state = flags & LATCHED_CONTROL_FLAGS;
++	unsigned short previous = buttons->count ? buttons->changes[buttons->count - 1] : buttons->held;
++	unsigned short modifier = FLAG(UNIT_CONTROL_PORT_ACTION_ONLY_BIT);
++
++	if (!(state & FLAG(_unit_control_action_bit)))
++		state &= ~modifier;
++	else if (previous & FLAG(_unit_control_action_bit))
++		state = (state & ~modifier) | (previous & modifier);
++	if (state == previous)
++		return;
++	if (buttons->count == DISTRIBUTED_INPUT_HISTORY)
++		buttons->count--;
++	buttons->changes[buttons->count++] = state;
++}
++
++static unsigned long distributed_take_buttons(
++	struct distributed_buttons *buttons,
++	unsigned long flags)
++{
++	if (buttons->count)
++	{
++		short index;
++
++		buttons->held = buttons->changes[0];
++		buttons->count--;
++		for (index = 0; index < buttons->count; index++)
++			buttons->changes[index] = buttons->changes[index + 1];
++	}
++	return (flags & ~LATCHED_CONTROL_FLAGS) | buttons->held;
++}
++
+ void update_server_next_update(
+ 	void)
+ {
+@@ -445,11 +504,21 @@ void update_server_next_update(
+ 			sizeof(struct player_action));
+ 		update->update.actions[queue_index].control_flags |= update_server_pending_control_flags[queue_index];
+ 		update_server_pending_control_flags[queue_index] = 0;
++		if (update_server_distributed_inputs[queue_index].valid)
++		{
++			struct player_action *action = &update->update.actions[queue_index];
++
++			action->control_flags = distributed_take_buttons(
++				&update_server_distributed_inputs[queue_index].buttons, action->control_flags);
++		}
+ 		/* port: a client machine's player whose input has stopped coming
+ 		(its network lost, until the host drops it) stands still, its
+ 		buttons and trigger let go, where it faces: its last input held
+ 		would walk it off a ledge, or empty its weapon. (A datagram or two
+-		lost is not that: the last input is held a third of a second.) */
++		lost is not that: the last input is held a third of a second.)
++		Its one-shot buttons stay pressed. Holding them does nothing, but if
++		they were released here, each one the player still holds when its
++		input comes back would fire a second time. */
+ 		if (update_server_distributed_inputs[queue_index].valid &&
+ 			game_time_initialized() &&
+ 			game_time_get() - update_server_distributed_inputs[queue_index].received_time >
+@@ -460,7 +529,7 @@ void update_server_next_update(
+ 			action->throttle.i = 0.f;
+ 			action->throttle.j = 0.f;
+ 			action->primary_trigger = 0.f;
+-			action->control_flags = 0;
++			action->control_flags &= LATCHED_CONTROL_FLAGS;
+ 		}
+ 		update->update.action_count += 1;
+ 	}
+@@ -590,6 +659,12 @@ void update_client_add_player(
+ 		"c:\\halo\\SOURCE\\game\\player_queues_new.c",
+ 		0x182,
+ 		queue_index!=NONE);
++	if (queue_index!=NONE && DATUM_INDEX_TO_ABSOLUTE_INDEX(queue_index)<MAXIMUM_NUMBER_OF_PLAYERS)
++	{
++		long slot = DATUM_INDEX_TO_ABSOLUTE_INDEX(queue_index);
++
++		csmemset(&update_client_relayed_actions[slot], 0, sizeof(update_client_relayed_actions[slot]));
++	}
+ 
+ 	return;
+ }
+@@ -720,6 +795,8 @@ static boolean update_client_dequeue_distributed(
+ 			action = update_client_relayed_actions[queue_index].action;
+ 			action.control_flags |= update_client_relayed_actions[queue_index].pending_control_flags;
+ 			update_client_relayed_actions[queue_index].pending_control_flags = 0;
++			action.control_flags = distributed_take_buttons(
++				&update_client_relayed_actions[queue_index].buttons, action.control_flags);
+ 		}
+ 		actions[queue_index].control_flags = action.control_flags & ~queue->latched_control_flags;
+ 		queue->latched_control_flags = action.control_flags & LATCHED_CONTROL_FLAGS;
+@@ -1092,6 +1169,7 @@ static boolean distributed_add_new_ticks(
+ 	long tick,
+ 	unsigned short const *control_flags,
+ 	short count,
++	struct distributed_buttons *buttons,
+ 	unsigned long *pending)
+ {
+ 	short index;
+@@ -1101,8 +1179,11 @@ static boolean distributed_add_new_ticks(
+ 	/* (the first: its own tick only) */
+ 	if (!*valid || tick - *last < count)
+ 		count = (short)(*valid ? tick - *last : 1);
+-	for (index = 0; index < count; index++)
+-		*pending |= control_flags[index];
++	for (index = count; index > 0; index--)
++	{
++		*pending |= control_flags[index - 1];
++		distributed_queue_buttons(buttons, control_flags[index - 1]);
++	}
+ 	*valid = TRUE;
+ 	*last = tick;
+ 	return TRUE;
+@@ -1128,6 +1209,7 @@ void update_server_handle_distributed_input(
+ 		return;
+ 	if (!distributed_add_new_ticks(&update_server_distributed_inputs[absolute_index].valid,
+ 		&update_server_distributed_inputs[absolute_index].tick, tick, control_flags, count,
++		&update_server_distributed_inputs[absolute_index].buttons,
+ 		&update_server_pending_control_flags[absolute_index]))
+ 	{
+ 		return;
+@@ -1144,6 +1226,15 @@ long update_server_ticked_update_number(
+ 		update_client_globals.next_update_number_to_dequeue - 1 : NONE;
+ }
+ 
++/* A reused slot cannot relay any of the former player's history. */
++boolean update_server_input_history_valid(
++	short slot,
++	long update_number)
++{
++	return slot >= 0 && slot < MAXIMUM_NUMBER_OF_PLAYERS &&
++		update_number >= update_server_distributed_inputs[slot].first_update;
++}
++
+ struct player_action const *update_server_update_actions(
+ 	long update_number,
+ 	short *count)
+@@ -1167,6 +1258,7 @@ void update_client_handle_relayed_action(
+ 		return;
+ 	if (distributed_add_new_ticks(&update_client_relayed_actions[player_index].valid,
+ 		&update_client_relayed_actions[player_index].update_number, update_number, control_flags, count,
++		&update_client_relayed_actions[player_index].buttons,
+ 		&update_client_relayed_actions[player_index].pending_control_flags))
+ 	{
+ 		update_client_relayed_actions[player_index].action = *action;
+diff --git a/source/game/player_queues_new.h b/source/game/player_queues_new.h
+index 901af8f7..e8a82724 100644
+--- a/source/game/player_queues_new.h
++++ b/source/game/player_queues_new.h
+@@ -80,6 +80,7 @@ void update_server_handle_distributed_input(
+ actions (NULL once it is gone) */
+ long update_server_ticked_update_number(
+ 	void);
++boolean update_server_input_history_valid(short slot, long update_number);
+ struct player_action const *update_server_update_actions(
+ 	long update_number,
+ 	short *count);
 diff --git a/source/game/players.c b/source/game/players.c
 index 04dcec5a..b9751e1f 100644
 --- a/source/game/players.c
@@ -35224,7 +35570,7 @@ index 19e081f3..83e12f0d 100644
  	biped_adjust_placement, biped_new, biped_place, biped_delete, biped_update,
  	biped_export_function_values,
 diff --git a/source/objects/objects.c b/source/objects/objects.c
-index 299ac387..c9828565 100644
+index 299ac387..cedaf692 100644
 --- a/source/objects/objects.c
 +++ b/source/objects/objects.c
 @@ -5,6 +5,7 @@ OBJECTS.C
@@ -35371,6 +35717,15 @@ index 299ac387..c9828565 100644
  
  	object_header = (struct object_header_datum *)object_header_data->data;
  	for (i = 0; i<object_header_data->count; ++object_header)
+@@ -5158,7 +5169,7 @@ static void object_compute_function_values(
+ 
+ 	struct object_datum *object = object_get(object_index);
+ 	struct object_definition *object_definition = object_definition_get(object->definition_index);
+-	real huh = (57 * DATUM_INDEX_TO_ABSOLUTE_INDEX(object_index) + game_time_get()) * 0.033333335f;
++	real huh = (57LL * DATUM_INDEX_TO_ABSOLUTE_INDEX(object_index) + game_time_get()) * 0.033333335f;
+ 	/* port: no more functions than the object holds values for (a map's count;
+ 	past them are the attachments and the node blocks; retail has up to 4) */
+ 	short function_count = (short)MIN(object_definition->object.functions.count, NUMBER_OF_OUTGOING_OBJECT_FUNCTIONS);
 diff --git a/source/objects/objects.h b/source/objects/objects.h
 index 96dbee3f..dede4f56 100644
 --- a/source/objects/objects.h
@@ -37651,7 +38006,7 @@ index bc5e3fd4..f6aa4c2c 100644
  
  char animation_left_foot_frame_index(
 diff --git a/source/units/units.c b/source/units/units.c
-index 2500a408..5449cc68 100644
+index 2500a408..a9bccffe 100644
 --- a/source/units/units.c
 +++ b/source/units/units.c
 @@ -644,6 +644,7 @@ symbols in this file:
@@ -37800,7 +38155,48 @@ index 2500a408..5449cc68 100644
  }
  
  /* port: a seat whose graph has no reload of its own (a Scorpion rider's)
-@@ -7751,8 +7793,13 @@ boolean unit_drop_selected_weapon(
+@@ -7019,7 +7061,7 @@ void unit_damage_aftermath(
+ 		console_printf(
+ 			FALSE,
+ 			"p%d: body %.2f shld %.2f from %s %s",
+-			DATUM_INDEX_TO_ABSOLUTE_INDEX(unit->unit.player_index),
++			(int)DATUM_INDEX_TO_ABSOLUTE_INDEX(unit->unit.player_index),
+ 			body_damage,
+ 			shield_damage,
+ 			owner_name,
+@@ -7645,6 +7687,31 @@ static void unit_ready_desired_weapon(
+ 	long desired_weapon_index = unit_get_desired_weapon_index(unit_index);
+ 	long current_weapon_index = unit_get_current_weapon_index(unit_index);
+ 
++	/* A host update can move an equipped weapon while the inventory still
++	names it. Check both selections before putting anything away. A stowed
++	weapon has no parent and is disconnected from the map. */
++	if (current_weapon_index!=NONE &&
++		object_get(current_weapon_index)->object.parent_object_index!=unit_index)
++	{
++		unit->unit.weapon_object_indices[unit->unit.current_weapon_index] = NONE;
++		unit->unit.current_weapon_index = NONE;
++		if (desired_weapon_index==current_weapon_index)
++		{
++			unit->unit.desired_weapon_index = NONE;
++			desired_weapon_index = NONE;
++		}
++		current_weapon_index = NONE;
++	}
++	if (desired_weapon_index!=NONE && desired_weapon_index!=current_weapon_index &&
++		object_get(desired_weapon_index)->object.parent_object_index!=unit_index &&
++		(object_get(desired_weapon_index)->object.parent_object_index!=NONE ||
++		 TEST_FLAG(object_get(desired_weapon_index)->object.flags, _object_connected_to_map_bit)))
++	{
++		unit->unit.weapon_object_indices[unit->unit.desired_weapon_index] = NONE;
++		unit->unit.desired_weapon_index = NONE;
++		desired_weapon_index = NONE;
++	}
++
+ 	if (current_weapon_index!=NONE && weapon_put_away(current_weapon_index, immediate))
+ 	{
+ 		object_detach(current_weapon_index);
+@@ -7751,8 +7818,13 @@ boolean unit_drop_selected_weapon(
  		TEST_FLAG(weapon_definition_get(weapon_get(weapon_index)->definition_index)->weapon.flags,
  			_weapon_doesnt_count_toward_maximum_bit))
  	{
@@ -37814,7 +38210,7 @@ index 2500a408..5449cc68 100644
  	unit_drop_item(unit_index, weapon_index);
  	unit->unit.weapon_object_indices[slot] = NONE;
  	unit->unit.desired_weapon_index = unit->unit.current_weapon_index!=NONE ?
-@@ -9089,8 +9136,11 @@ void unit_cause_player_melee_damage(
+@@ -9089,8 +9161,11 @@ void unit_cause_player_melee_damage(
  						long hit_object_index = collision.object_index;
  						struct object_datum *hit_object = object_get(hit_object_index);
  
@@ -37827,7 +38223,7 @@ index 2500a408..5449cc68 100644
  						{
  							hit_object_index = hit_object->object.parent_object_index;
  							hit_object = object_get(hit_object_index);
-@@ -9200,6 +9250,9 @@ void unit_cause_player_melee_damage(
+@@ -9200,6 +9275,9 @@ void unit_cause_player_melee_damage(
  			struct damage_data damage_data;
  
  			damage_data_new(&damage_data, melee_damage_effect_index);
@@ -37837,7 +38233,7 @@ index 2500a408..5449cc68 100644
  			SET_FLAG(damage_data.flags, _damage_area_of_effect_bit, TRUE);
  			damage_data.location = unit->object.location;
  			damage_data.owner_object_index = unit_index;
-@@ -11136,6 +11189,8 @@ static void unit_grenade_throw_keep_legs_moving(
+@@ -11136,6 +11214,8 @@ static void unit_grenade_throw_keep_legs_moving(
  	struct real_orientation air_orientations[MAXIMUM_NODES_PER_MODEL];
  	struct real_orientation *legs;
  	real_vector3d left;
@@ -37846,7 +38242,7 @@ index 2500a408..5449cc68 100644
  	real forward_speed;
  	real left_speed;
  	real target_weight;
-@@ -11212,10 +11267,12 @@ static void unit_grenade_throw_keep_legs_moving(
+@@ -11212,10 +11292,12 @@ static void unit_grenade_throw_keep_legs_moving(
  		unit_index,
  		airborne ? 1.f : 0.f);
  
@@ -40747,10 +41143,10 @@ index 00000000..728ea083
 +}
 diff --git a/tools/harness/tests/coop_script_players.c b/tools/harness/tests/coop_script_players.c
 new file mode 100644
-index 00000000..57112ae8
+index 00000000..aa6b8866
 --- /dev/null
 +++ b/tools/harness/tests/coop_script_players.c
-@@ -0,0 +1,262 @@
+@@ -0,0 +1,264 @@
 +#include "harness.h"
 +#include <ctype.h>
 +typedef unsigned short word;
@@ -40801,6 +41197,8 @@ index 00000000..57112ae8
 +	memset(data->data, 0, data->maximum_count * data->size);
 +	data->count = 0;
 +}
++enum { _error_silent = 0 };
++static void error(short level, char const *format, ...) { (void)level; (void)format; }
 +#include "reference.inc"
 +static long object_list_new(void)
 +{
@@ -41413,6 +41811,49 @@ index 00000000..9ccba6c3
 +  return 2;
 + }
 + return 0;
++}
+diff --git a/tools/harness/tests/datum_index_width.c b/tools/harness/tests/datum_index_width.c
+new file mode 100644
+index 00000000..e47f05b0
+--- /dev/null
++++ b/tools/harness/tests/datum_index_width.c
+@@ -0,0 +1,37 @@
++#include <stdarg.h>
++#include "harness.h"
++#undef UNSIGNED_LONG_MAX
++#undef DATUM_INDEX_TO_ABSOLUTE_INDEX
++#include "under_test.inc"
++
++/* a printf-style callee: a long, then a string */
++static char const *string_after_long(int count, ...)
++{
++	va_list arguments;
++	long first;
++	char const *second;
++
++	va_start(arguments, count);
++	first = va_arg(arguments, long);
++	second = va_arg(arguments, char const *);
++	va_end(arguments);
++	return first == 0x1234 ? second : NULL;
++}
++
++int main(int argc, char **argv)
++{
++	char const *case_name = argc == 2 ? argv[1] : "";
++	long datum_index = (long)0x80011234UL;
++
++	CASE("size")
++		CHECK(sizeof(DATUM_INDEX_TO_ABSOLUTE_INDEX(datum_index)) == sizeof(long), "%u bytes",
++			(unsigned)sizeof(DATUM_INDEX_TO_ABSOLUTE_INDEX(datum_index)));
++	else CASE("varargs")
++	{
++		char const *name = string_after_long(2, DATUM_INDEX_TO_ABSOLUTE_INDEX(datum_index), "name");
++
++		CHECK(name && !strcmp(name, "name"), "the argument after the index shifted");
++	}
++	else return 2;
++	return 0;
 +}
 diff --git a/tools/harness/tests/elevator_carry.c b/tools/harness/tests/elevator_carry.c
 new file mode 100644
@@ -44584,6 +45025,18 @@ index 00000000..37f096e1
 +		return 2;
 +	return 0;
 +}
+diff --git a/tools/harness/tests/mixer.c b/tools/harness/tests/mixer.c
+index c337600c..130b3759 100644
+--- a/tools/harness/tests/mixer.c
++++ b/tools/harness/tests/mixer.c
+@@ -53,6 +53,7 @@ static void voice_audio_mix(float *output, unsigned long frames)
+ 	(void)frames;
+ }
+ 
++static void platform_log(char const *format, ...) { (void)format; }
+ #include "under_test.inc"
+ 
+ #define PI 3.14159265358979323846
 diff --git a/tools/harness/tests/network_actor_seat.c b/tools/harness/tests/network_actor_seat.c
 new file mode 100644
 index 00000000..dff7cd1b
@@ -45103,6 +45556,225 @@ index 00000000..175039a5
 +	}
 +	fprintf(stderr, "unknown case: %s\n", case_name);
 +	return 2;
++}
+diff --git a/tools/harness/tests/queue_stall.c b/tools/harness/tests/queue_stall.c
+new file mode 100644
+index 00000000..9acc42aa
+--- /dev/null
++++ b/tools/harness/tests/queue_stall.c
+@@ -0,0 +1,213 @@
++#include "harness.h"
++
++#define csmemcpy memcpy
++#define csmemset memset
++typedef unsigned short word;
++enum { MAXIMUM_NUMBER_OF_PLAYERS = 4, _game_connection_local = 0, _game_connection_network_server = 2 };
++#include "constants.inc"
++
++struct player_action
++{
++	unsigned long control_flags;
++	struct { real yaw, pitch; } desired_facing;
++	struct { real i, j; } throttle;
++	real primary_trigger;
++	short desired_weapon_index, desired_grenade_index, desired_zoom_level, pad;
++};
++struct server_update { word action_count; short pad; struct player_action actions[MAXIMUM_NUMBER_OF_PLAYERS]; };
++struct update { long update_number; struct server_update update; };
++struct update_server_queue_datum { short identifier, pad; long next_update_number; struct player_action current_action; };
++
++static struct { boolean initialized; long next_update_number_to_build; struct data_array *queues; } update_server_globals;
++static unsigned long update_server_pending_control_flags[MAXIMUM_NUMBER_OF_PLAYERS];
++#include "buttons.inc"
++#define csmemmove memmove
++enum { MAXIMUM_LOCAL_PLAYERS = 1 };
++struct update_client_queue_datum { short identifier, pad; unsigned long control_flags, latched_control_flags; };
++static struct { struct data_array *queues; long next_update_number_to_dequeue; struct server_update saved_action_collection; } update_client_globals;
++static struct { boolean valid; long tick; struct player_action action; unsigned short control_flags[DISTRIBUTED_INPUT_HISTORY]; } update_client_local_inputs[MAXIMUM_LOCAL_PLAYERS];
++
++static short update_client_local_player_index(short index) { return NONE; }
++static boolean distributed_action_valid(struct player_action const *action) { return TRUE; }
++static long datum_new_at_index(struct data_array *array, long index)
++{
++	struct datum_header *h = datum_get(array, index);
++	memset(h, 0, array->size);
++	h->identifier = (short)(index >> 16);
++	array->count++;
++	return index;
++}
++static void *datum_try_and_get(struct data_array *array, long index)
++{
++	struct datum_header *h = datum_get(array, index);
++	return h->identifier == (short)(index >> 16) ? h : NULL;
++}
++static struct update the_update;
++static struct player_action handled;
++static long now;
++
++static short game_connection(void) { return _game_connection_network_server; }
++static void update_server_take_local_actions(void) {}
++static struct update *update_server_get_update(long update_number) { (void)update_number; return &the_update; }
++static boolean game_time_initialized(void) { return TRUE; }
++static long game_time_get(void) { return now; }
++static void update_client_handle_server_update(struct server_update *update, long update_number)
++{
++	(void)update_number;
++	handled = update->actions[0];
++}
++
++#include "under_test.inc"
++
++/* a client machine's player whose last input arrived silence ticks ago, holding a latched and a plain button */
++static void next_update(long silence)
++{
++	struct update_server_queue_datum *queue;
++
++	memset(&update_server_globals, 0, sizeof(update_server_globals));
++	update_server_globals.initialized = TRUE;
++	update_server_globals.queues = game_state_data_new("server", 1, sizeof(struct update_server_queue_datum));
++	update_server_globals.queues->count = 1;
++	queue = (struct update_server_queue_datum *)update_server_globals.queues->data;
++	queue->identifier = (short)0x8001;
++	queue->current_action.control_flags = 0x10 | 0x100;
++	queue->current_action.throttle.i = 1.f;
++	queue->current_action.primary_trigger = 1.f;
++	now = 1000;
++	update_server_distributed_inputs[0].valid = TRUE;
++	update_server_distributed_inputs[0].buttons.held = 0x10;
++	update_server_distributed_inputs[0].received_time = now - silence;
++	update_server_next_update();
++	free(update_server_globals.queues->data);
++	free(update_server_globals.queues);
++}
++
++#define PLAYER 0x10000L
++#define LIGHT 0x10
++#define USE 0x40
++#define KEY 0x8000
++
++static void submit(long tick, word a, word b, word c, word d)
++{
++	word flags[4] = {a, b, c, d};
++	struct player_action action = {0};
++
++	action.control_flags = a;
++	update_server_handle_distributed_input(PLAYER, tick, &action, flags, 4);
++}
++
++static void check_tick(word expected)
++{
++	struct player_action actions[MAXIMUM_NUMBER_OF_PLAYERS];
++	word flags[1];
++	static word previous;
++
++	++now;
++	update_server_next_update();
++	flags[0] = (word)handled.control_flags;
++	CHECK((flags[0] & ~previous) == expected, "host tick %ld: %x after %x, expected edge %x", now, flags[0], previous, expected);
++	previous = flags[0] & LATCHED_CONTROL_FLAGS;
++	update_client_handle_relayed_action(0, now, &handled, flags, 1);
++	update_client_dequeue_distributed(actions);
++	CHECK(actions[0].control_flags == expected, "observer at %ld: %lx expected %x", now, actions[0].control_flags, expected);
++}
++
++static void setup(void)
++{
++	update_server_globals.initialized = TRUE;
++	update_server_globals.queues = game_state_data_new("server", 1, sizeof(struct update_server_queue_datum));
++	update_client_globals.queues = game_state_data_new("client", 1, sizeof(struct update_client_queue_datum));
++	update_server_add_player(PLAYER);
++	update_client_add_player(PLAYER);
++}
++
++int main(int argc, char **argv)
++{
++	char const *case_name = argc == 2 ? argv[1] : "";
++
++	CASE("stall")
++	{
++		next_update(DISTRIBUTED_INPUT_SILENCE_TICKS + 1);
++		CHECK(handled.control_flags == 0x10, "control flags %lx", handled.control_flags);
++		CHECK(handled.throttle.i == 0.f && handled.primary_trigger == 0.f, "stalled player still moves or fires");
++	}
++	else CASE("held")
++	{
++		next_update(DISTRIBUTED_INPUT_SILENCE_TICKS - 1);
++		CHECK(handled.control_flags == (0x10 | 0x100), "control flags %lx", handled.control_flags);
++		CHECK(handled.throttle.i == 1.f && handled.primary_trigger == 1.f, "held input let go");
++	}
++	else CASE("threshold")
++	{
++		next_update(DISTRIBUTED_INPUT_SILENCE_TICKS);
++		CHECK(handled.primary_trigger == 1.f, "cleared too soon");
++	}
++	else
++	{
++		int i;
++		setup();
++		submit(1, LIGHT, 0, 0, 0);
++		check_tick(LIGHT);
++		for (i = 0; i < 11; ++i) check_tick(0);
++		CASE("resume")
++		{
++			submit(13, LIGHT, 0, 0, 0);
++			check_tick(0);
++			check_tick(LIGHT);
++			check_tick(0);
++		}
++		else CASE("continuous")
++		{
++			submit(13, LIGHT, LIGHT, LIGHT, LIGHT);
++			check_tick(0);
++			check_tick(0);
++		}
++		else CASE("burst")
++		{
++			submit(13, LIGHT, 0, LIGHT, 0);
++			check_tick(0); check_tick(LIGHT); check_tick(0); check_tick(LIGHT);
++		}
++		else CASE("modifier")
++		{
++			submit(13, USE, 0, USE | KEY, LIGHT);
++			check_tick(USE | KEY); check_tick(0); check_tick(USE); check_tick(0);
++		}
++		else CASE("split")
++		{
++			submit(2, 0, LIGHT, 0, 0);
++			submit(3, LIGHT, 0, LIGHT, 0);
++			check_tick(0); check_tick(LIGHT); check_tick(0);
++		}
++		else CASE("stale")
++		{
++			submit(13, LIGHT, LIGHT, LIGHT, LIGHT);
++			submit(13, USE, 0, 0, 0);
++			submit(11, 0, USE, 0, 0);
++			check_tick(0); check_tick(0);
++		}
++		else CASE("reuse")
++		{
++			struct player_action actions[MAXIMUM_NUMBER_OF_PLAYERS], action = {0};
++			word flags[4] = {LIGHT, USE, USE, USE};
++			long start = update_server_globals.next_update_number_to_build;
++			update_client_add_player(PLAYER);
++			update_server_add_player(PLAYER);
++			CHECK(update_client_relayed_actions[0].valid && update_server_distributed_inputs[0].valid, "duplicate reset");
++			submit(13, USE, USE, USE, USE);
++			update_server_add_player(PLAYER * 2);
++			update_client_add_player(PLAYER * 2);
++			CHECK(!update_server_input_history_valid(0, start-1) && update_server_input_history_valid(0, start), "old history");
++			update_server_next_update();
++			update_client_dequeue_distributed(actions);
++			CHECK(!handled.control_flags && !actions[0].control_flags, "inherited old action");
++			action.control_flags = LIGHT;
++			update_server_handle_distributed_input(PLAYER * 2, 1, &action, flags, 4);
++			update_client_handle_relayed_action(0, 1, &action, flags, 4);
++			update_server_next_update();
++			update_client_dequeue_distributed(actions);
++			CHECK(handled.control_flags == LIGHT && actions[0].control_flags == LIGHT, "new action suppressed");
++		}
++		else return 2;
++	}
++	return 0;
 +}
 diff --git a/tools/harness/tests/resting_state_scan.c b/tools/harness/tests/resting_state_scan.c
 new file mode 100644
@@ -48394,10 +49066,10 @@ index 00000000..16966684
 +}
 diff --git a/tools/harness/tests/shield_effects.c b/tools/harness/tests/shield_effects.c
 new file mode 100644
-index 00000000..e1a8f369
+index 00000000..7a4fe294
 --- /dev/null
 +++ b/tools/harness/tests/shield_effects.c
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,78 @@
 +#include "harness.h"
 +#include "enums.inc"
 +/* The shield effects of a network game (port/linux/game/network_shield_effects.c):
@@ -48416,6 +49088,8 @@ index 00000000..e1a8f369
 +static unsigned long config_changes(void){return changes;}
 +static short game_connection(void){return connection;}
 +static boolean network_connection_last_read_was_unreliable(void){return unreliable;}
++/* These tests exercise multiplayer outside co-op. */
++static boolean network_coop_active(void) { return FALSE; }
 +#include "under_test.inc"
 +
 +/* the host's message, as shield_effects_message_make makes it, from the host's stream */
@@ -49611,6 +50285,47 @@ index 00000000..5367aa95
 +    before, after, case = NEGATIVE_CONTROLS[control]
 +    status, output = run(build('coop_sound_sync', generated((before, after))), case)
 +    assert status == CHECK_FAILED, f'{control} escaped {case}: {output}'
+diff --git a/tools/harness/tests/test_datum_index_width.py b/tools/harness/tests/test_datum_index_width.py
+new file mode 100644
+index 00000000..30487769
+--- /dev/null
++++ b/tools/harness/tests/test_datum_index_width.py
+@@ -0,0 +1,35 @@
++"""`DATUM_INDEX_TO_ABSOLUTE_INDEX` is a long in printf-style arguments under the game's 32-bit ABI."""
++
++import re
++import sys
++from pathlib import Path
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from harness import CHECK_FAILED, build, enum_with, mutated, read, run  # noqa: E402
++
++CASES = ["size", "varargs"]
++
++
++def generated(fault=None):
++    source = read("source/cseries/cseries.h")
++    macro = re.search(r"^#define DATUM_INDEX_TO_ABSOLUTE_INDEX\(.*$", source, re.M).group(0)
++    code = enum_with(source, "UNSIGNED_LONG_MAX =") + "\n" + macro + "\n"
++    if fault:
++        code = mutated(code, *fault)
++    return (("under_test.inc", code),)
++
++
++@pytest.mark.parametrize("case", CASES)
++def test_width(case):
++    status, output = run(build("datum_index_width", generated()), case)
++    assert status == 0, output
++
++
++@pytest.mark.parametrize("case", CASES)
++def test_negative_control(case):
++    # the macro without the cast
++    fault = ("((long)((datum_index)&UNSIGNED_SHORT_MAX))", "((datum_index)&UNSIGNED_SHORT_MAX)")
++    status, output = run(build("datum_index_width", generated(fault)), case)
++    assert status == CHECK_FAILED, output
 diff --git a/tools/harness/tests/test_elevator_carry.py b/tools/harness/tests/test_elevator_carry.py
 new file mode 100644
 index 00000000..1bb81cf9
@@ -50564,6 +51279,61 @@ index 00000000..dae064b0
 +
 +if __name__ == "__main__":
 +    sys.exit(pytest.main(["-q", __file__]))
+diff --git a/tools/harness/tests/test_queue_stall.py b/tools/harness/tests/test_queue_stall.py
+new file mode 100644
+index 00000000..1f42db24
+--- /dev/null
++++ b/tools/harness/tests/test_queue_stall.py
+@@ -0,0 +1,49 @@
++"""A client machine's player whose input stalls stands still but keeps its latched buttons pressed."""
++
++import sys
++from pathlib import Path
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from harness import CHECK_FAILED, build, constant, function, mutated, read, run  # noqa: E402
++
++CASES = ["stall", "held", "threshold", "resume", "continuous", "modifier", "burst", "stale", "reuse", "split"]
++
++
++def generated(fault=None):
++    source = read("source/game/player_queues_new.c")
++    code = "\n".join(function(source, name) for name in (
++        "update_queue_make_room", "update_server_add_player", "update_client_add_player",
++        "distributed_queue_buttons", "distributed_take_buttons", "update_server_next_update",
++        "distributed_add_new_ticks", "update_server_handle_distributed_input",
++        "update_client_handle_relayed_action", "update_server_input_history_valid",
++        "update_client_dequeue_distributed",
++    ))
++    declarations = source[source.index("struct distributed_buttons\n"):source.index("/* ... a client: each local")]
++    mask = source[source.index("LATCHED_CONTROL_FLAGS ="):source.index("};", source.index("LATCHED_CONTROL_FLAGS ="))]
++    units = read("source/units/units.h")
++    controls = units[units.index("_unit_control_crouch_modifier_bit ="):units.index("NUMBER_OF_UNIT_CONTROL_FLAGS,")]
++    history = constant(read("source/game/player_queues_new.h"), "DISTRIBUTED_INPUT_HISTORY")
++    modifier = constant(units, "UNIT_CONTROL_PORT_ACTION_ONLY_BIT")
++    if fault:
++        code = mutated(code, *fault)
++    silence = constant(source, "DISTRIBUTED_INPUT_SILENCE_TICKS")
++    return (
++        ("constants.inc", f"enum {{ DISTRIBUTED_INPUT_SILENCE_TICKS = {silence} }};\n"),
++        ("buttons.inc", f"enum {{ {controls} UNIT_CONTROL_PORT_ACTION_ONLY_BIT = {modifier}, DISTRIBUTED_INPUT_HISTORY = {history}, {mask} }};\n{declarations}"),
++        ("under_test.inc", code),
++    )
++
++
++@pytest.mark.parametrize("case", CASES)
++def test_stall(case):
++    status, output = run(build("queue_stall", generated()), case)
++    assert status == 0, output
++
++
++def test_negative_control():
++    # every button released, as on main
++    fault = ("action->control_flags &= LATCHED_CONTROL_FLAGS;", "action->control_flags = 0;")
++    status, output = run(build("queue_stall", generated(fault)), "stall")
++    assert status == CHECK_FAILED, output
 diff --git a/tools/harness/tests/test_resting_state_scan.py b/tools/harness/tests/test_resting_state_scan.py
 new file mode 100644
 index 00000000..eaa6cf2a
@@ -50608,10 +51378,10 @@ index 00000000..eaa6cf2a
 +    assert status == CHECK_FAILED and "check failed:" in output, f"{status}: {output}"
 diff --git a/tools/harness/tests/test_retried_inventories.py b/tools/harness/tests/test_retried_inventories.py
 new file mode 100644
-index 00000000..1b6884b8
+index 00000000..2fe294a2
 --- /dev/null
 +++ b/tools/harness/tests/test_retried_inventories.py
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,90 @@
 +"""A client's inventories from the host whose unit or weapons have not come yet: kept, and applied once they have."""
 +import re
 +import sys
@@ -50700,7 +51470,8 @@ index 00000000..1b6884b8
 +    # Each client tick applies the kept ones; a new game keeps none.
 +    network = read('port/linux/game/network_objects.c')
 +    assert 'distributed_client_apply_retried_inventories();' in function(network, 'network_objects_client_tick')
-+    assert 'objects_client_retried_inventory_count = 0;' in function(network, 'network_objects_new_game')
++    assert 'network_objects_reverted();' in function(network, 'network_objects_new_game')
++    assert 'objects_client_retried_inventory_count = 0;' in function(network, 'network_objects_reverted')
 diff --git a/tools/harness/tests/test_rider_pass.py b/tools/harness/tests/test_rider_pass.py
 new file mode 100644
 index 00000000..b4574417
@@ -51661,6 +52432,55 @@ index 00000000..21873aac
 +])
 +def test_negative_control(fault, case):
 +    status, output = run(build('static_target', generated(fault)), case)
++    assert status == CHECK_FAILED, output
+diff --git a/tools/harness/tests/test_unit_current_weapon.py b/tools/harness/tests/test_unit_current_weapon.py
+new file mode 100644
+index 00000000..d5d0cc5f
+--- /dev/null
++++ b/tools/harness/tests/test_unit_current_weapon.py
+@@ -0,0 +1,43 @@
++"""A unit readying its next weapon puts away the current one only if it holds it."""
++
++import re
++import sys
++from pathlib import Path
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from harness import CHECK_FAILED, build, enum_with, function, mutated, read, run  # noqa: E402
++
++CASES = ["held", "taken", "dropped", "same", "switch_back", "stowed", "ground", "other"]
++
++
++def generated(fault=None):
++    units = read("source/units/units.c")
++    code = "\n".join([
++        re.search(r"^#define unit_get_current_weapon_index\(.*$", units, re.M).group(0),
++        re.search(r"^#define unit_get_desired_weapon_index\(.*$", units, re.M).group(0),
++        function(units, "unit_get_weapon"),
++        function(units, "unit_inventory_get_weapon"),
++        function(units, "unit_ready_desired_weapon"),
++    ])
++    if fault:
++        code = mutated(code, *fault)
++    return (
++        ("constants.inc", enum_with(read("source/units/units.h"), "MAXIMUM_WEAPONS_PER_UNIT =")),
++        ("under_test.inc", code),
++    )
++
++
++@pytest.mark.parametrize("case", CASES)
++def test_current_weapon(case):
++    status, output = run(build("unit_current_weapon", generated()), case)
++    assert status == 0, output
++
++
++@pytest.mark.parametrize("case", ["taken", "dropped"])
++def test_negative_control(case):
++    # without the parent check
++    fault = ("object_get(current_weapon_index)->object.parent_object_index!=unit_index", "FALSE")
++    status, output = run(build("unit_current_weapon", generated(fault)), case)
 +    assert status == CHECK_FAILED, output
 diff --git a/tools/harness/tests/test_vehicle_cabin.py b/tools/harness/tests/test_vehicle_cabin.py
 new file mode 100644
@@ -52751,6 +53571,159 @@ index 00000000..78bc9a89
 +
 +if __name__ == "__main__":
 +    sys.exit(pytest.main(["-q", __file__]))
+diff --git a/tools/harness/tests/unit_current_weapon.c b/tools/harness/tests/unit_current_weapon.c
+new file mode 100644
+index 00000000..56628112
+--- /dev/null
++++ b/tools/harness/tests/unit_current_weapon.c
+@@ -0,0 +1,147 @@
++#include "harness.h"
++#include "constants.inc"
++
++/* units and weapons; a weapon's parent is the unit that holds it, or none on the ground */
++#define OBJECT_COUNT 8
++enum { _object_connected_to_map_bit = 0 };
++#ifndef TEST_FLAG
++#define TEST_FLAG(value, bit) ((value) & (1UL << (bit)))
++#endif
++#define OBJECT(n) (0x10000L | (n))
++#define TAG_BLOCK_GET_ELEMENT(block, index, type) (&((type *)(block)->address)[index])
++struct tag_block { long count; void *address; };
++struct animation_graph_weapon_class { char hand_marker_name[32], grip_marker_name[32]; };
++struct animation_graph_unit_seat { struct tag_block weapon_classes; };
++struct animation_graph { struct tag_block unit_seats; };
++struct unit_definition { struct { struct { long index; } animation_graph; } object; };
++struct unit_datum
++{
++	long definition_index;
++	struct { long parent_object_index; unsigned long flags; } object;
++	struct
++	{
++		short current_weapon_index, desired_weapon_index;
++		struct { short seat_index, weapon_index; } animation;
++		long weapon_object_indices[MAXIMUM_WEAPONS_PER_UNIT];
++		long weapon_last_used_at_game_time[MAXIMUM_WEAPONS_PER_UNIT];
++	} unit;
++};
++static struct unit_datum objects[OBJECT_COUNT];
++static struct animation_graph_weapon_class weapon_class = {"right hand", "primary trigger"};
++static struct animation_graph_unit_seat unit_seat = {{1, &weapon_class}};
++static struct animation_graph graph = {{1, &unit_seat}};
++static struct unit_definition definition;
++/* what was done to each object */
++static boolean detached[OBJECT_COUNT], stowed[OBJECT_COUNT], readied[OBJECT_COUNT];
++
++static struct unit_datum *object_get(long index) { return &objects[index & 0xFFFF]; }
++#define unit_get object_get
++static struct unit_definition *unit_definition_get(long index) { return &definition; }
++static struct animation_graph *animation_graph_definition_get(long index) { return &graph; }
++static boolean weapon_put_away(long index, boolean immediate) { return immediate; }
++static void object_detach(long index)
++{
++	detached[index & 0xFFFF] = TRUE;
++	object_get(index)->object.parent_object_index = NONE;
++}
++static void item_in_unit_inventory(long index, long unit_index) { stowed[index & 0xFFFF] = TRUE; }
++static void object_attach_to_marker(long parent_index, char const *marker, long index, char const *child_marker)
++{
++	object_get(index)->object.parent_object_index = parent_index;
++}
++static void weapon_ready(long index) { readied[index & 0xFFFF] = TRUE; }
++static long game_time_get(void) { return 30; }
++#define object_disconnect_from_map(index) ((void)0)
++#define object_activate(index) ((void)0)
++#define object_set_visibility(index, visible) ((void)0)
++#define object_reconnect_to_map(index, location) ((void)0)
++#define unit_set_or_test_seat_and_weapon_label(unit_index, seat, weapon, set) ((void)0)
++#define unit_get_seat_label(unit_index) 0
++#define weapon_get_label(index) 0
++#define base_weapon_label_get(type) 0
++#define unit_unzoom(unit_index) ((void)0)
++
++#include "under_test.inc"
++
++#define UNIT OBJECT(1)
++#define OTHER_UNIT OBJECT(2)
++#define RIFLE OBJECT(3)
++#define PISTOL OBJECT(4)
++
++/* a unit whose current weapon is the rifle in slot 0 (held by holder), switching to the pistol it carries */
++static void switch_weapons(long holder)
++{
++	struct unit_datum *unit = object_get(UNIT);
++	short slot;
++
++	for (slot = 0; slot < MAXIMUM_WEAPONS_PER_UNIT; slot++)
++		unit->unit.weapon_object_indices[slot] = NONE;
++	unit->unit.weapon_object_indices[0] = RIFLE;
++	unit->unit.weapon_object_indices[1] = PISTOL;
++	unit->unit.current_weapon_index = 0;
++	unit->unit.desired_weapon_index = 1;
++	object_get(RIFLE)->object.parent_object_index = holder;
++	object_get(RIFLE)->object.flags = 1;
++	object_get(PISTOL)->object.parent_object_index = UNIT;
++	unit_ready_desired_weapon(UNIT, TRUE);
++	CHECK(unit->unit.current_weapon_index == 1 && readied[PISTOL & 0xFFFF], "the pistol is not readied");
++	CHECK(object_get(PISTOL)->object.parent_object_index == UNIT, "the pistol is not in the unit's hand");
++}
++
++int main(int argc, char **argv)
++{
++	char const *case_name = argc == 2 ? argv[1] : "";
++
++	CASE("held")
++	{
++		switch_weapons(UNIT);
++		CHECK(detached[RIFLE & 0xFFFF] && stowed[RIFLE & 0xFFFF], "the held rifle is not put away");
++	}
++	else CASE("taken")
++	{
++		/* the host's updates gave the rifle to another unit */
++		switch_weapons(OTHER_UNIT);
++		CHECK(!detached[RIFLE & 0xFFFF] && !stowed[RIFLE & 0xFFFF], "the rifle is put away from another unit");
++		CHECK(object_get(RIFLE)->object.parent_object_index == OTHER_UNIT, "the other unit lost the rifle");
++	}
++	else CASE("dropped")
++	{
++		switch_weapons(NONE);
++		CHECK(!detached[RIFLE & 0xFFFF] && !stowed[RIFLE & 0xFFFF], "the rifle on the ground is put away");
++	}
++	else CASE("same")
++	{
++		struct unit_datum *u = unit_get(UNIT);
++		u->unit.weapon_object_indices[0] = RIFLE;
++		u->unit.current_weapon_index = u->unit.desired_weapon_index = 0;
++		object_get(RIFLE)->object.parent_object_index = NONE;
++		object_get(RIFLE)->object.flags = 1;
++		unit_ready_desired_weapon(UNIT, TRUE);
++		CHECK(u->unit.current_weapon_index == NONE && u->unit.desired_weapon_index == NONE, "stale selection");
++		CHECK(u->unit.weapon_object_indices[0] == NONE && !readied[3], "reconnected a dropped weapon");
++	}
++	else CASE("switch_back")
++	{
++		struct unit_datum *u = unit_get(UNIT);
++		switch_weapons(OTHER_UNIT);
++		CHECK(u->unit.weapon_object_indices[0] == NONE, "taken rifle is selectable");
++		u->unit.desired_weapon_index = 0;
++		unit_ready_desired_weapon(UNIT, TRUE);
++		CHECK(!readied[3] && object_get(RIFLE)->object.parent_object_index == OTHER_UNIT, "took rifle back");
++	}
++	else if (!strcmp(case_name, "stowed") || !strcmp(case_name, "ground") || !strcmp(case_name, "other"))
++	{
++		struct unit_datum *u = unit_get(UNIT);
++		boolean stow = !strcmp(case_name, "stowed");
++		u->unit.weapon_object_indices[0] = RIFLE;
++		u->unit.current_weapon_index = NONE;
++		u->unit.desired_weapon_index = 0;
++		object_get(RIFLE)->object.parent_object_index = !strcmp(case_name, "other") ? OTHER_UNIT : NONE;
++		object_get(RIFLE)->object.flags = !strcmp(case_name, "ground") ? 1 : 0;
++		unit_ready_desired_weapon(UNIT, TRUE);
++		CHECK(readied[3] == stow, "wrong decision about stowed weapon");
++		CHECK(u->unit.weapon_object_indices[0] == (stow ? RIFLE : NONE), "wrong inventory");
++	}
++	else return 2;
++	return 0;
++}
 diff --git a/tools/harness/tests/vehicle_cabin.c b/tools/harness/tests/vehicle_cabin.c
 new file mode 100644
 index 00000000..3b237847
@@ -54320,10 +55293,10 @@ index 00000000..3b237847
 +}
 diff --git a/tools/harness/tests/vehicle_riding.c b/tools/harness/tests/vehicle_riding.c
 new file mode 100644
-index 00000000..08b516ea
+index 00000000..4f5c6763
 --- /dev/null
 +++ b/tools/harness/tests/vehicle_riding.c
-@@ -0,0 +1,4903 @@
+@@ -0,0 +1,4911 @@
 +/*
 +VEHICLE_RIDING.C (test)
 +
@@ -55608,18 +56581,26 @@ index 00000000..08b516ea
 +	CASE("correction-since-same")
 +	{
 +		struct vehicle_riding_vehicle before = vehicle_at(VEHICLE, 71.3f, -42.9f, 18.6f, 0.f, 0);
-+		struct vehicle_riding_vehicle after = vehicle_at(VEHICLE, 71.9f, -42.1f, 18.4f, .37f, 0);
-+		real_matrix4x3 since;
++		/* A correction against itself must give an exact identity. In single precision
++		the multiply by its inverse can happen to round to identity at one angle.
++		Keep the original case and exercise both turns and several other angles. */
++		static const real yaw[] = {.37f, -.37f, .07f, -.13f, .19f, -.26f, .43f, -.49f};
++		unsigned int sample;
 +
-+		/* (a correction against itself is no motion, to the bit: M * M^-1 in single precision is not the identity) */
-+		correction_write(&before, &after);
-+		vehicle_riding_correction_since(vehicle_riding_vehicle_correction(VEHICLE), vehicle_riding_vehicle_correction(VEHICLE), &since);
-+		CHECK(since.position.x == 0.f && since.position.y == 0.f && since.position.z == 0.f &&
-+			since.forward.i == 1.f && since.forward.j == 0.f && since.forward.k == 0.f &&
-+			since.left.i == 0.f && since.left.j == 1.f && since.left.k == 0.f &&
-+			since.up.i == 0.f && since.up.j == 0.f && since.up.k == 1.f &&
-+			since.scale == 1.f, "a correction since itself moved: position %.9g,%.9g,%.9g forward %.9g,%.9g,%.9g",
-+			since.position.x, since.position.y, since.position.z, since.forward.i, since.forward.j, since.forward.k);
++		for (sample = 0; sample < sizeof(yaw) / sizeof(yaw[0]); sample++)
++		{
++			struct vehicle_riding_vehicle after = vehicle_at(VEHICLE, 71.9f, -42.1f, 18.4f, yaw[sample], 0);
++			real_matrix4x3 since;
++
++			correction_write(&before, &after);
++			vehicle_riding_correction_since(vehicle_riding_vehicle_correction(VEHICLE), vehicle_riding_vehicle_correction(VEHICLE), &since);
++			CHECK(since.position.x == 0.f && since.position.y == 0.f && since.position.z == 0.f &&
++				since.forward.i == 1.f && since.forward.j == 0.f && since.forward.k == 0.f &&
++				since.left.i == 0.f && since.left.j == 1.f && since.left.k == 0.f &&
++				since.up.i == 0.f && since.up.j == 0.f && since.up.k == 1.f &&
++				since.scale == 1.f, "a correction since itself moved: position %.9g,%.9g,%.9g forward %.9g,%.9g,%.9g",
++				since.position.x, since.position.y, since.position.z, since.forward.i, since.forward.j, since.forward.k);
++		}
 +		return 0;
 +	}
 +	CASE("correction-keys")
