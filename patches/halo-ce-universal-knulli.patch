@@ -1789,7 +1789,7 @@ index d168333d..ec85a309 100644
  	</widget>
  	<widget name="main_menu/settings_select/multiplayer_setup/playlist_edit/gametype_edit_screen" width="640" height="480" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/gradient">
 diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.audio_settings.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.audio_settings.xml
-index 2d164a11..529e37c2 100644
+index 2d164a11..b28e2b68 100644
 --- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.audio_settings.xml
 +++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.audio_settings.xml
 @@ -2,8 +2,8 @@
@@ -1803,8 +1803,22 @@ index 2d164a11..529e37c2 100644
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/header_profile_audio_settings"/>
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/options_menu"/>
  	</widget>
+@@ -34,7 +34,12 @@
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/button_bar" type="column_list" width="640" height="28" flags="pass_unhandled_to_focused_child left_right_tabs_items">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/button_defaults" y="1"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/button_ok" x="380" y="1"/>
+-		<child widget="common_button_cancel" x="510" y="1"/>
++		<child widget="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/button_cancel" x="510" y="1"/>
++	</widget>
++	<widget name="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/button_cancel" type="text" width="128" height="24" bitmap="bitmaps/text_button_background" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="2">
++		<on event="a" back="true"/>
++		<on event="start" back="true"/>
++		<on event="left_mouse" run="mouse emit accept event"/>
+ 	</widget>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/op_output_device" width="512" height="28" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/option_bkds" color="#FF2896FF" platform="desktop">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/output_device_label"/>
 diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.gamepad_setup.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.gamepad_setup.xml
-index c6049587..c09c53b2 100644
+index c6049587..7c012174 100644
 --- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.gamepad_setup.xml
 +++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.gamepad_setup.xml
 @@ -2,8 +2,8 @@
@@ -1818,8 +1832,22 @@ index c6049587..c09c53b2 100644
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/header_profile_controller_setting"/>
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/options_menu"/>
  	</widget>
+@@ -26,7 +26,12 @@
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/button_bar" type="column_list" width="640" height="28" flags="pass_unhandled_to_focused_child left_right_tabs_items">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/button_defaults" y="1"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/button_ok" x="380" y="1"/>
+-		<child widget="common_button_cancel" x="510" y="1"/>
++		<child widget="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/button_cancel" x="510" y="1"/>
++	</widget>
++	<widget name="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/button_cancel" type="text" width="128" height="24" bitmap="bitmaps/text_button_background" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="2">
++		<on event="a" back="true"/>
++		<on event="start" back="true"/>
++		<on event="left_mouse" run="mouse emit accept event"/>
+ 	</widget>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/op_look_sensitivity" width="512" height="28" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/option_bkds" color="#FF2896FF">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/look_sensitivity_label"/>
 diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.mouse_settings.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.mouse_settings.xml
-index a3590681..522ac68c 100644
+index a3590681..8a0b683c 100644
 --- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.mouse_settings.xml
 +++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.mouse_settings.xml
 @@ -2,8 +2,8 @@
@@ -1833,8 +1861,22 @@ index a3590681..522ac68c 100644
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/header_profile_mouse_settings"/>
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/options_menu"/>
  	</widget>
+@@ -22,7 +22,12 @@
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/button_bar" type="column_list" width="640" height="28" flags="pass_unhandled_to_focused_child left_right_tabs_items">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/button_defaults" y="1"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/button_ok" x="380" y="1"/>
+-		<child widget="common_button_cancel" x="510" y="1"/>
++		<child widget="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/button_cancel" x="510" y="1"/>
++	</widget>
++	<widget name="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/button_cancel" type="text" width="128" height="24" bitmap="bitmaps/text_button_background" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="2">
++		<on event="a" back="true"/>
++		<on event="start" back="true"/>
++		<on event="left_mouse" run="mouse emit accept event"/>
+ 	</widget>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/op_mouse_sensitivity" width="512" height="28" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/option_bkds" color="#FF2896FF">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/mouse_sensitivity_label"/>
 diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.map_sharing.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.map_sharing.xml
-index e0f74662..57ea6852 100644
+index e0f74662..bde61aa2 100644
 --- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.map_sharing.xml
 +++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.map_sharing.xml
 @@ -2,8 +2,8 @@
@@ -1848,8 +1890,22 @@ index e0f74662..57ea6852 100644
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/header_profile_network_settings"/>
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/options_menu"/>
  	</widget>
+@@ -21,7 +21,12 @@
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/button_bar" type="column_list" width="640" height="28" flags="pass_unhandled_to_focused_child left_right_tabs_items">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/button_defaults" y="1"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/button_ok" x="380" y="1"/>
+-		<child widget="common_button_cancel" x="510" y="1"/>
++		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/button_cancel" x="510" y="1"/>
++	</widget>
++	<widget name="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/button_cancel" type="text" width="128" height="24" bitmap="bitmaps/text_button_background" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="2">
++		<on event="a" back="true"/>
++		<on event="start" back="true"/>
++		<on event="left_mouse" run="mouse emit accept event"/>
+ 	</widget>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/op_map_download" width="512" height="28" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/option_bkds" color="#FF2896FF">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/map_download_label"/>
 diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.xml
-index 0823fd30..d9c54af6 100644
+index 0823fd30..6dc0845b 100644
 --- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.xml
 +++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.xml
 @@ -2,8 +2,8 @@
@@ -1863,8 +1919,22 @@ index 0823fd30..d9c54af6 100644
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/header_profile_network_settings"/>
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/options_menu"/>
  	</widget>
+@@ -31,7 +31,12 @@
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/network_setup/button_bar" type="column_list" width="640" height="28" flags="pass_unhandled_to_focused_child left_right_tabs_items">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/button_defaults" y="1"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/button_ok" x="380" y="1"/>
+-		<child widget="common_button_cancel" x="510" y="1"/>
++		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/button_cancel" x="510" y="1"/>
++	</widget>
++	<widget name="main_menu/settings_select/player_setup/player_profile_edit/network_setup/button_cancel" type="text" width="128" height="24" bitmap="bitmaps/text_button_background" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="2">
++		<on event="a" back="true"/>
++		<on event="start" back="true"/>
++		<on event="left_mouse" run="mouse emit accept event"/>
+ 	</widget>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/network_setup/op_online" width="512" height="28" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/option_bkds" color="#FF2896FF" platform="desktop android web">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/online_label"/>
 diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.fov_viewmodels.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.fov_viewmodels.xml
-index b44a91a5..e312739a 100644
+index b44a91a5..00422fb4 100644
 --- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.fov_viewmodels.xml
 +++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.fov_viewmodels.xml
 @@ -2,8 +2,8 @@
@@ -1878,8 +1948,22 @@ index b44a91a5..e312739a 100644
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/header_profile_video_settings"/>
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/options_menu"/>
  	</widget>
+@@ -24,7 +24,12 @@
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/button_bar" type="column_list" width="640" height="28" flags="pass_unhandled_to_focused_child left_right_tabs_items">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/button_defaults" y="1"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/button_ok" x="380" y="1"/>
+-		<child widget="common_button_cancel" x="510" y="1"/>
++		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/button_cancel" x="510" y="1"/>
++	</widget>
++	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/button_cancel" type="text" width="128" height="24" bitmap="bitmaps/text_button_background" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="2">
++		<on event="a" back="true"/>
++		<on event="start" back="true"/>
++		<on event="left_mouse" run="mouse emit accept event"/>
+ 	</widget>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/op_fov" width="512" height="28" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/option_bkds" color="#FF2896FF">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/fov_label"/>
 diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.graphics.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.graphics.xml
-index 5e76b82f..2110bd43 100644
+index 5e76b82f..ecc8d33b 100644
 --- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.graphics.xml
 +++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.graphics.xml
 @@ -2,8 +2,8 @@
@@ -1893,8 +1977,22 @@ index 5e76b82f..2110bd43 100644
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/header_profile_video_settings"/>
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/options_menu"/>
  	</widget>
+@@ -26,7 +26,12 @@
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/button_bar" type="column_list" width="640" height="28" flags="pass_unhandled_to_focused_child left_right_tabs_items">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/button_defaults" y="1"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/button_ok" x="380" y="1"/>
+-		<child widget="common_button_cancel" x="510" y="1"/>
++		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/button_cancel" x="510" y="1"/>
++	</widget>
++	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/button_cancel" type="text" width="128" height="24" bitmap="bitmaps/text_button_background" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="2">
++		<on event="a" back="true"/>
++		<on event="start" back="true"/>
++		<on event="left_mouse" run="mouse emit accept event"/>
+ 	</widget>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/op_high_res_hud" width="512" height="28" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/option_bkds" color="#FF2896FF">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/high_res_hud_label"/>
 diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.xml
-index e30060bf..406cd342 100644
+index e30060bf..2b614ba8 100644
 --- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.xml
 +++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.xml
 @@ -2,8 +2,8 @@
@@ -1908,8 +2006,22 @@ index e30060bf..406cd342 100644
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/header_profile_video_settings"/>
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/options_menu"/>
  	</widget>
+@@ -39,7 +39,12 @@
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/button_bar" type="column_list" width="640" height="28" flags="pass_unhandled_to_focused_child left_right_tabs_items">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/button_defaults" y="1"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/button_ok" x="380" y="1"/>
+-		<child widget="common_button_cancel" x="510" y="1"/>
++		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/button_cancel" x="510" y="1"/>
++	</widget>
++	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/button_cancel" type="text" width="128" height="24" bitmap="bitmaps/text_button_background" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="2">
++		<on event="a" back="true"/>
++		<on event="start" back="true"/>
++		<on event="left_mouse" run="mouse emit accept event"/>
+ 	</widget>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/op_mode" width="512" height="28" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/option_bkds" color="#FF2896FF" platform="desktop">
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/mode_label"/>
 diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.xml
-index ce9faa79..9ee4d1a9 100644
+index ce9faa79..34575a07 100644
 --- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.xml
 +++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.xml
 @@ -43,8 +43,8 @@
@@ -1923,6 +2035,20 @@ index ce9faa79..9ee4d1a9 100644
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/header_profile_settings"/>
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/profile_edit_select_list"/>
  		<child widget="main_menu/settings_select/player_setup/player_profile_edit/profile_label" x="293" y="375"/>
+@@ -52,7 +52,12 @@
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/profile_edit_button_bar" type="column_list" width="640" height="28" flags="pass_unhandled_to_focused_child left_right_tabs_items">
+ 		<data input="common button bar update"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/profile_edit_button_ok" x="380" y="1"/>
+-		<child widget="common_button_cancel" x="510" y="1"/>
++		<child widget="main_menu/settings_select/player_setup/player_profile_edit/profile_edit_button_cancel" x="510" y="1"/>
++	</widget>
++	<widget name="main_menu/settings_select/player_setup/player_profile_edit/profile_edit_button_cancel" type="text" width="128" height="24" bitmap="bitmaps/text_button_background" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="2">
++		<on event="a" run="player profile end editing" back="true"/>
++		<on event="start" run="player profile end editing" back="true"/>
++		<on event="left_mouse" run="mouse emit accept event"/>
+ 	</widget>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/profile_edit_button_ok" type="text" width="128" height="24" bitmap="bitmaps/text_button_background" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="2">
+ 		<on event="a" run="player profile save changes" open="error/warning_saving_file_screen"/>
 diff --git a/port/assets/menus/ce/port/main_menu/multiplayer_type_select/bots/header_bot_match.png b/port/assets/menus/ce/port/main_menu/multiplayer_type_select/bots/header_bot_match.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..6581fe891dade076e36f66f392f05340708ce34d
@@ -38548,7 +38674,7 @@ index c28a0f0b..0fe84fc6 100644
          out.append(f"\t{'return ' if ret != 'void' else ''}{call};")
          out.append("}")
 diff --git a/tools/ce_menus.py b/tools/ce_menus.py
-index be0bf6fc..cb71f1d7 100644
+index be0bf6fc..a71c07e8 100644
 --- a/tools/ce_menus.py
 +++ b/tools/ce_menus.py
 @@ -71,13 +71,13 @@ LEFT_OUT = {
@@ -38578,6 +38704,23 @@ index be0bf6fc..cb71f1d7 100644
          seen, unique = set(), []
          for key, value in handler_pairs:
              if key not in seen:
+@@ -525,12 +528,16 @@ def widget_xml(tag: str, widget: dict, tags: Tags, functions: list, inputs: list
+             continue
+         x, y = CHILD_OFFSETS.get((tag, child_tag), (child["horizontal offset"], child["vertical offset"]))
+         name = patch.get("swap", {}).get(our_name(child_tag), our_name(child_tag))
++        if our_name(tag) == f"{port_settings.PE}/profile_edit_button_bar" and name == "common_button_cancel":
++            name = f"{port_settings.PE}/profile_edit_button_cancel"
+         lines += [f"{inner}{line}" for line in patch.get("insert_before", {}).get(our_name(child_tag), [])]
+         pairs = [("widget", name), ("x", x or None), ("y", y or None),
+                  ("controller", str(child["custom controller index"] + 1) if child["flags"] & 1 else None)]
+         lines.append(f"{inner}<child{attributes(pairs)}/>")
+     lines += [f"{inner}{line}" for line in patch.get("children", [])]
+     lines.append(f"{indent}</widget>")
++    if our_name(tag) == f"{port_settings.PE}/profile_edit_button_bar":
++        lines += port_settings.cancel_button(f"{port_settings.PE}/profile_edit_button_cancel", profile=True)
+     return lines
+ 
+ 
 diff --git a/tools/custom_edition_script_names.py b/tools/custom_edition_script_names.py
 index 9b8d927e..57e639fe 100644
 --- a/tools/custom_edition_script_names.py
@@ -61454,9 +61597,18 @@ index 27d15ead..c70b9985 100644
  	lobby_update(token, 3, 16);
  	check(publish_count == 1, "no publish sooner than 5 s after the last");
 diff --git a/tools/port_settings.py b/tools/port_settings.py
-index 6e8028f8..421126e9 100644
+index 6e8028f8..4078ee83 100644
 --- a/tools/port_settings.py
 +++ b/tools/port_settings.py
+@@ -8,7 +8,7 @@ screen, the frame rate, the keyboard's own controls).
+ A row's spinner sets one of config.toml's settings (setting=, values=), or of
+ the profile being edited ("profile.<field>": the controller's settings), by
+ port/linux/game/menu_functions.c: "port setting load" shows its value,
+-"port settings save" (OK) writes those changed and applies them, "port
++"port settings save" (OK or Back) writes those changed and applies them, "port
+ settings defaults" shows the defaults. Controls Setup binds the keyboard and
+ mouse's controls, by the functions the PC version names for it.
+ """
 @@ -87,9 +87,9 @@ SCREENS = {
               "The size objects' shadows are drawn at: 128 as on\nthe Xbox; larger for smoother, as soft, edges.",
               None),
@@ -61469,11 +61621,23 @@ index 6e8028f8..421126e9 100644
              ("GLOW INTENSITY:", "display.shield_glow_intensity", [("DEFAULT", "default"), ("LIGHT SHOW", "light_show")],
               "Light Show: the shield glow three times as far,\nat full from a third of the flare.", None),
          ],
-@@ -327,11 +327,12 @@ def _screen(folder: str, spec: dict, rows: list, list_inputs: list, list_handler
+@@ -322,16 +322,24 @@ def _button(name: str, caption: int, handlers: list) -> list:
+     return _widget(name, pairs, handlers + ['<on event="left_mouse" run="mouse emit accept event"/>'])
+ 
+ 
++def cancel_button(name: str, profile=False) -> list:
++    """Cancel exits directly. The common button posts B, which saves edits."""
++    end = ' run="player profile end editing"' if profile else ""
++    return _button(name, 2, [f'<on event="{event}"{end} back="true"/>' for event in ("a", "start")])
++
++
+ def _screen(folder: str, spec: dict, rows: list, list_inputs: list, list_handlers: list, extra: list) -> list:
+     """a screen: its header, the list of rows (with the help line as its
      description), and the buttons"""
      base = folder if folder.startswith("main_menu/") else f"{PE}/{folder}"
      header, header_bitmap = spec["header"]
 +    save = ' run="port settings save"' if folder in SCREENS else ""
++    cancel = f"{base}/button_cancel" if save else "common_button_cancel"
      lines = []
      lines += _widget(f"{base}/{spec['screen']}",
                       [("width", 640), ("height", 480), ("flags", "pass_unhandled_to_focused_child pause_game"),
@@ -61483,7 +61647,18 @@ index 6e8028f8..421126e9 100644
                        f'<child{attributes([("widget", f"{base}/{header}")])}/>',
                        f'<child{attributes([("widget", f"{base}/options_menu")])}/>'])
      lines += _widget(f"{base}/{header}", [("controller", 1), ("left", 35), ("top", 11), ("width", 605), ("height", 59),
-@@ -373,7 +374,7 @@ def _placed(row: str, platform, members: list, places: dict) -> list:
+@@ -355,7 +363,9 @@ def _screen(folder: str, spec: dict, rows: list, list_inputs: list, list_handler
+                       ("flags", "pass_unhandled_to_focused_child left_right_tabs_items")],
+                      [f'<child{attributes([("widget", f"{base}/button_defaults"), ("y", 1)])}/>',
+                       f'<child{attributes([("widget", f"{base}/button_ok"), ("x", 380), ("y", 1)])}/>',
+-                      '<child widget="common_button_cancel" x="510" y="1"/>'])
++                      f'<child widget="{cancel}" x="510" y="1"/>'])
++    if save:
++        lines += cancel_button(cancel)
+     lines += extra
+     return lines
+ 
+@@ -373,7 +383,7 @@ def _placed(row: str, platform, members: list, places: dict) -> list:
  
  
  def _setting_screen(folder: str, spec: dict) -> list:
@@ -61492,7 +61667,7 @@ index 6e8028f8..421126e9 100644
      rows, extra = [], []
      place = -1
      # (platform_places: each platform's rows in places of their own, with
-@@ -440,13 +441,15 @@ def _setting_screen(folder: str, spec: dict) -> list:
+@@ -440,13 +450,15 @@ def _setting_screen(folder: str, spec: dict) -> list:
                            ("font", "ui\\large_ui"), ("color", "#FF2896FF"), ("text_x", 13), ("text_y", 4)], [])
      extra += _button(f"{base}/button_defaults", 3, ['<on event="a" run="port settings defaults"/>',
                                                      '<on event="start" run="port settings defaults"/>'])
@@ -61512,7 +61687,7 @@ index 6e8028f8..421126e9 100644
                        [help_text.replace("\n", "\\n") for _, _, help_text, *_ in spec.get("categories", ())])
      return _screen(folder, spec, rows, ["port settings help"], [], extra)
  
-@@ -530,7 +533,70 @@ MT = "main_menu/multiplayer_type_select"
+@@ -530,7 +542,70 @@ MT = "main_menu/multiplayer_type_select"
  # and their helps after the five of its own (its helps are the rows' values'
  # in turn: menu_functions.c's gametype_option_help)
  SLAYER_EDIT = "main_menu/settings_select/multiplayer_setup/playlist_edit/slayer_edit"
@@ -61583,7 +61758,7 @@ index 6e8028f8..421126e9 100644
      # (Teamplay Options' voice chat and vote kick rows, after its own:
      # TEAMPLAY_ROWS)
      f"{TEAMPLAY_EDIT}/teamplay_options_labels": [(3, [label for _, label, *_ in TEAMPLAY_ROWS])],
-@@ -562,7 +628,7 @@ def LOADOUT_HELPS(slot: str) -> list:
+@@ -562,7 +637,7 @@ def LOADOUT_HELPS(slot: str) -> list:
  
  STRING_OVERRIDES.update({
      f"{MT}/multiplayer_options": ["JOIN GAME", "CREATE GAME", "INTERNET", "LAN", "DIRECT LINK", "EDIT GAMETYPES",
@@ -61592,7 +61767,7 @@ index 6e8028f8..421126e9 100644
      f"{MT}/multiplayer_option_descriptions": [
          "Browse the games on the\\nInternet.",
          "Join a multiplayer game on\\nyour LAN.",
-@@ -570,9 +636,11 @@ STRING_OVERRIDES.update({
+@@ -570,9 +645,11 @@ STRING_OVERRIDES.update({
          "Host a game on the Internet:\\nplayers join by its invite\\nlink or Discord.",
          "Host a game on your LAN\\nonly.",
          "Play the campaign with a\\nfriend in split screen:\\nplayer 2 on a gamepad.",
@@ -61605,7 +61780,7 @@ index 6e8028f8..421126e9 100644
      # (the PC's weapon sets, then the Xbox's NO GRENADES: menu_functions.c's
      # gametype_options maps them to the engine's)
      "main_menu/settings_select/multiplayer_setup/item_options_edit/item_options_labels": ["INFINITE GRENADES:", "WEAPON SET:", "VEHICLE SET:", "STARTING EQUIPMENT:",
-@@ -618,6 +686,17 @@ MAP_KIND_CHOOSER = "main_menu/new_select/list_item_0_map_kind"
+@@ -618,6 +695,17 @@ MAP_KIND_CHOOSER = "main_menu/new_select/list_item_0_map_kind"
  # changes to the PC version's widgets (by our names): attributes set, all
  # their handlers replaced, children added, game data inputs added
  WIDGET_PATCHES = {
@@ -61623,7 +61798,7 @@ index 6e8028f8..421126e9 100644
      # (the profile settings' picture: on Gamepad Setup's row, the profile's
      # button settings, BITMAP_FRAMES; menu_functions.c's
      # profile_gamepad_layout)
-@@ -639,9 +718,10 @@ WIDGET_PATCHES = {
+@@ -639,9 +727,10 @@ WIDGET_PATCHES = {
          f'<on event="start" run="mp type set mode" open="{MT}/join_game/join_game_screen"/>',
          '<on event="left_mouse" run="mouse emit accept event"/>',
      ]},
@@ -61636,7 +61811,7 @@ index 6e8028f8..421126e9 100644
      }},
      # (the Map screen's and New Game's lists: SINGLEPLAYER or MULTIPLAYER
      # maps, the first row's chooser's (_map_kind); B on the Map screen goes
-@@ -724,6 +804,7 @@ TITLES = {
+@@ -724,6 +813,7 @@ TITLES = {
      f"{MT}/join_game/header_direct_link": "DIRECT LINK",
      f"{MT}/join_game/header_password": "PASSWORD",
      f"{MT}/lobby/header_lobby": "GAME LOBBY",
@@ -61644,7 +61819,7 @@ index 6e8028f8..421126e9 100644
      f"{MT}/coop/header_player_2": "PLAYER 2 PROFILE",
      f"{MT}/lobby/header_add_player": "ADD PLAYER",
  }
-@@ -1052,6 +1133,12 @@ COOP_SETUP_SCREENS = [
+@@ -1052,6 +1142,12 @@ COOP_SETUP_SCREENS = [
              "Players bump into each other, as in the campaign.",
              "Players walk through each other, so that no one\\nblocks a doorway. The AI's characters still block.",
          ]),
@@ -61657,7 +61832,7 @@ index 6e8028f8..421126e9 100644
      ]),
      ("voice_options", "VOICE AND VOTING", "Voice chat and votes to kick a player, for this\\ngame.", TEAMPLAY_ROWS),
  ]
-@@ -1357,6 +1444,44 @@ def _coop() -> list:
+@@ -1357,6 +1453,44 @@ def _coop() -> list:
      return lines
  
  
@@ -61702,7 +61877,7 @@ index 6e8028f8..421126e9 100644
  def _item_options_extras() -> list:
      """Item Options' rows of the port's: the map's weapons (YES or NO), and
      the loadout, CATEGORY (the weapon set) or CUSTOM (each player's primary
-@@ -1389,6 +1514,52 @@ def _item_options_extras() -> list:
+@@ -1389,6 +1523,52 @@ def _item_options_extras() -> list:
      return lines
  
  
@@ -61755,7 +61930,7 @@ index 6e8028f8..421126e9 100644
  def _teamplay_options_extras() -> list:
      """Teamplay Options' rows of the port's: the host's voice chat
      (port/linux/game/network_voice.c) and vote kicks (network_votekick.c),
-@@ -1453,9 +1624,12 @@ def multiplayer_files() -> dict:
+@@ -1453,9 +1633,12 @@ def multiplayer_files() -> dict:
          f"{MT}/server_settings".replace("/", ".") + ".xml": head + _server_settings() + ["</menus>", ""],
          f"{MT}/lobby".replace("/", ".") + ".xml": head + _lobby() + ["</menus>", ""],
          f"{MT}/coop".replace("/", ".") + ".xml": head + _coop() + ["</menus>", ""],
