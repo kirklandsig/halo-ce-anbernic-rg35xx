@@ -1788,6 +1788,141 @@ index d168333d..ec85a309 100644
  		<child widget="main_menu/settings_select/multiplayer_setup/playlist_edit/playlist_edit_button_bar" y="414"/>
  	</widget>
  	<widget name="main_menu/settings_select/multiplayer_setup/playlist_edit/gametype_edit_screen" width="640" height="480" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/gradient">
+diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.audio_settings.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.audio_settings.xml
+index 2d164a11..529e37c2 100644
+--- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.audio_settings.xml
++++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.audio_settings.xml
+@@ -2,8 +2,8 @@
+ <!-- The port's settings screen, in the PC version's style (tools/port_settings.py) -->
+ <menus>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/audio_settings_screen" width="640" height="480" flags="pass_unhandled_to_focused_child pause_game" bitmap="bitmaps/gradient">
+-		<on event="b" back="true"/>
+-		<on event="back" back="true"/>
++		<on event="b" run="port settings save" back="true"/>
++		<on event="back" run="port settings save" back="true"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/header_profile_audio_settings"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/audio_settings/options_menu"/>
+ 	</widget>
+diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.gamepad_setup.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.gamepad_setup.xml
+index c6049587..c09c53b2 100644
+--- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.gamepad_setup.xml
++++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.gamepad_setup.xml
+@@ -2,8 +2,8 @@
+ <!-- The port's settings screen, in the PC version's style (tools/port_settings.py) -->
+ <menus>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/gamepad_setup_screen" width="640" height="480" flags="pass_unhandled_to_focused_child pause_game" bitmap="bitmaps/gradient">
+-		<on event="b" back="true"/>
+-		<on event="back" back="true"/>
++		<on event="b" run="port settings save" back="true"/>
++		<on event="back" run="port settings save" back="true"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/header_profile_controller_setting"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/gamepad_setup/options_menu"/>
+ 	</widget>
+diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.mouse_settings.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.mouse_settings.xml
+index a3590681..522ac68c 100644
+--- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.mouse_settings.xml
++++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.mouse_settings.xml
+@@ -2,8 +2,8 @@
+ <!-- The port's settings screen, in the PC version's style (tools/port_settings.py) -->
+ <menus>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/mouse_settings_screen" width="640" height="480" flags="pass_unhandled_to_focused_child pause_game" bitmap="bitmaps/gradient">
+-		<on event="b" back="true"/>
+-		<on event="back" back="true"/>
++		<on event="b" run="port settings save" back="true"/>
++		<on event="back" run="port settings save" back="true"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/header_profile_mouse_settings"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/mouse_settings/options_menu"/>
+ 	</widget>
+diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.map_sharing.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.map_sharing.xml
+index e0f74662..57ea6852 100644
+--- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.map_sharing.xml
++++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.map_sharing.xml
+@@ -2,8 +2,8 @@
+ <!-- The port's settings screen, in the PC version's style (tools/port_settings.py) -->
+ <menus>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/map_sharing_settings_screen" width="640" height="480" flags="pass_unhandled_to_focused_child pause_game" bitmap="bitmaps/gradient">
+-		<on event="b" back="true"/>
+-		<on event="back" back="true"/>
++		<on event="b" run="port settings save" back="true"/>
++		<on event="back" run="port settings save" back="true"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/header_profile_network_settings"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/map_sharing/options_menu"/>
+ 	</widget>
+diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.xml
+index 0823fd30..d9c54af6 100644
+--- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.xml
++++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.network_setup.xml
+@@ -2,8 +2,8 @@
+ <!-- The port's settings screen, in the PC version's style (tools/port_settings.py) -->
+ <menus>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/network_setup/network_settings_screen" width="640" height="480" flags="pass_unhandled_to_focused_child pause_game" bitmap="bitmaps/gradient">
+-		<on event="b" back="true"/>
+-		<on event="back" back="true"/>
++		<on event="b" run="port settings save" back="true"/>
++		<on event="back" run="port settings save" back="true"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/header_profile_network_settings"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/network_setup/options_menu"/>
+ 	</widget>
+diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.fov_viewmodels.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.fov_viewmodels.xml
+index b44a91a5..e312739a 100644
+--- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.fov_viewmodels.xml
++++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.fov_viewmodels.xml
+@@ -2,8 +2,8 @@
+ <!-- The port's settings screen, in the PC version's style (tools/port_settings.py) -->
+ <menus>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/fov_viewmodel_settings_screen" width="640" height="480" flags="pass_unhandled_to_focused_child pause_game" bitmap="bitmaps/gradient">
+-		<on event="b" back="true"/>
+-		<on event="back" back="true"/>
++		<on event="b" run="port settings save" back="true"/>
++		<on event="back" run="port settings save" back="true"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/header_profile_video_settings"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/fov_viewmodels/options_menu"/>
+ 	</widget>
+diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.graphics.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.graphics.xml
+index 5e76b82f..2110bd43 100644
+--- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.graphics.xml
++++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.graphics.xml
+@@ -2,8 +2,8 @@
+ <!-- The port's settings screen, in the PC version's style (tools/port_settings.py) -->
+ <menus>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/graphics_settings_screen" width="640" height="480" flags="pass_unhandled_to_focused_child pause_game" bitmap="bitmaps/gradient">
+-		<on event="b" back="true"/>
+-		<on event="back" back="true"/>
++		<on event="b" run="port settings save" back="true"/>
++		<on event="back" run="port settings save" back="true"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/header_profile_video_settings"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/graphics/options_menu"/>
+ 	</widget>
+diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.xml
+index e30060bf..406cd342 100644
+--- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.xml
++++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.video_settings.xml
+@@ -2,8 +2,8 @@
+ <!-- The port's settings screen, in the PC version's style (tools/port_settings.py) -->
+ <menus>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/video_settings/video_settings_screen" width="640" height="480" flags="pass_unhandled_to_focused_child pause_game" bitmap="bitmaps/gradient">
+-		<on event="b" back="true"/>
+-		<on event="back" back="true"/>
++		<on event="b" run="port settings save" back="true"/>
++		<on event="back" run="port settings save" back="true"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/header_profile_video_settings"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/video_settings/options_menu"/>
+ 	</widget>
+diff --git a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.xml b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.xml
+index ce9faa79..9ee4d1a9 100644
+--- a/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.xml
++++ b/port/assets/menus/ce/main_menu.settings_select.player_setup.player_profile_edit.xml
+@@ -43,8 +43,8 @@
+ 	</widget>
+ 	<widget name="main_menu/settings_select/player_setup/player_profile_edit/player_profile_edit_screen" width="640" height="480" flags="pass_unhandled_to_focused_child pause_game" bitmap="bitmaps/gradient">
+ 		<on event="created" run="close if not editing profile"/>
+-		<on event="b" run="player profile end editing" back="true"/>
+-		<on event="back" run="player profile end editing" back="true"/>
++		<on event="b" run="port profile save and end"/>
++		<on event="back" run="port profile save and end"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/header_profile_settings"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/profile_edit_select_list"/>
+ 		<child widget="main_menu/settings_select/player_setup/player_profile_edit/profile_label" x="293" y="375"/>
 diff --git a/port/assets/menus/ce/port/main_menu/multiplayer_type_select/bots/header_bot_match.png b/port/assets/menus/ce/port/main_menu/multiplayer_type_select/bots/header_bot_match.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..6581fe891dade076e36f66f392f05340708ce34d
@@ -9010,10 +9145,19 @@ index e6542704..5065c5b8 100644
  		short index;
  
 diff --git a/port/linux/game/menu_functions.c b/port/linux/game/menu_functions.c
-index 8bf724b8..596ee76d 100644
+index 8bf724b8..7d028596 100644
 --- a/port/linux/game/menu_functions.c
 +++ b/port/linux/game/menu_functions.c
-@@ -60,6 +60,12 @@ begin" makes two players, player 1 on its profile; "port coop player 2"
+@@ -24,6 +24,8 @@ calls them from PC_MENU_FUNCTION_BASE on):
+   "profile.<field>" the controller's in the profile being edited;
+ - "port setting save", on its deleted event, writes the value shown back,
+   if the player changed it;
++- "port profile save and end", Settings' B and BACK, saves the profile's
++  changes as its OK does, then ends editing and goes back;
+ - the settings screens' (tools/port_settings.py): "port settings save"
+   (OK) writes those changed and applies the window's (the rest follow
+   config.toml themselves), "port settings defaults" shows the defaults,
+@@ -60,6 +62,12 @@ begin" makes two players, player 1 on its profile; "port coop player 2"
  gives player 2 the profile chosen and the controller that chose it; then the
  campaign's New Game and difficulty start the game for both.
  
@@ -9026,7 +9170,7 @@ index 8bf724b8..596ee76d 100644
  The rest are the PC version's, which its menus (port/assets/menus/ce)
  name and the Xbox's has not: they do nothing yet, and succeed, so that what
  their handlers open opens.
-@@ -81,6 +87,7 @@ their handlers open opens.
+@@ -81,6 +89,7 @@ their handlers open opens.
  #include "halo_menus.h"
  #include "custom_edition_cache.h"
  #include "custom_edition_maps.h"
@@ -9034,7 +9178,7 @@ index 8bf724b8..596ee76d 100644
  #include "network_voice.h"
  #include "text/draw_string.h"
  /* (internet play's server browser: the platform layer's) */
-@@ -99,6 +106,7 @@ void event_manager_post_button(short controller_index, short button_index);
+@@ -99,6 +108,7 @@ void event_manager_post_button(short controller_index, short button_index);
  int config_text(char const *name, char *text, unsigned int size);
  int config_write(char const *name, char const *value);
  int config_boolean(char const *name);
@@ -9042,7 +9186,7 @@ index 8bf724b8..596ee76d 100644
  int config_default(char const *name, char *text, unsigned int size);
  char const *config_string(char const *name);
  void platform_display_apply(void);
-@@ -2240,6 +2248,7 @@ boolean ui_widget_port_host(struct widget_instance *widget, struct event_record
+@@ -2240,6 +2250,7 @@ boolean ui_widget_port_host(struct widget_instance *widget, struct event_record
  boolean ui_widget_port_browse(struct widget_instance *widget, struct event_record *event, boolean *widget_deleted);
  boolean ui_widget_port_open(struct widget_instance *widget, char const *name, boolean *widget_deleted);
  boolean network_game_client_advertised_game_in_progress(void *client, struct advertised_game *game);
@@ -9050,7 +9194,7 @@ index 8bf724b8..596ee76d 100644
  boolean ui_widget_port_join(struct widget_instance *widget, void *advertised_game, char const *lobby_name,
  	boolean *widget_deleted);
  boolean ui_widget_port_multiplayer_player(short controller_index, long profile_index);
-@@ -2248,9 +2257,12 @@ boolean ui_widget_port_unjoin_player(struct widget_instance *widget, struct even
+@@ -2248,9 +2259,12 @@ boolean ui_widget_port_unjoin_player(struct widget_instance *widget, struct even
  void network_game_server_port_set_settings(wchar_t const *name, long maximum_players);
  void network_game_server_port_set_cooperative_friendly_fire(short friendly_fire);
  void network_game_server_port_set_cooperative_player_collisions(boolean player_collisions);
@@ -9063,7 +9207,7 @@ index 8bf724b8..596ee76d 100644
  struct advertised_game *network_game_client_get_available_games(void *client);
  boolean network_game_client_advertised_game_is_valid(struct advertised_game *game);
  short network_game_client_get_state(void *client, short *state_data);
-@@ -2261,6 +2273,7 @@ short network_game_client_get_seconds_to_game_start(void *client);
+@@ -2261,6 +2275,7 @@ short network_game_client_get_seconds_to_game_start(void *client);
  boolean network_player_is_valid(struct network_player *player);
  boolean playlist_profile_get(long index, struct game_variant *variant);
  boolean playlist_profile_get_display_name(long index, wchar_t *name);
@@ -9071,7 +9215,7 @@ index 8bf724b8..596ee76d 100644
  boolean input_get_key(struct key_stroke *key);
  boolean game_engine_running(void);
  void game_engine_end_game(void);
-@@ -2284,7 +2297,7 @@ static struct
+@@ -2284,7 +2299,7 @@ static struct
  	/* Create Game's gametype list */
  	long gametypes[MAXIMUM_GAMETYPES];
  	short gametype_count;
@@ -9080,7 +9224,7 @@ index 8bf724b8..596ee76d 100644
  	short bank[MAXIMUM_GAMETYPES], bank_count, bank_shown;
  	short gametype_first, gametype_chosen;
  	/* the server settings */
-@@ -2442,6 +2455,25 @@ static void text_field_show(struct widget_instance *value, char const *text, boo
+@@ -2442,6 +2457,25 @@ static void text_field_show(struct widget_instance *value, char const *text, boo
  
  /* ---- the menu */
  
@@ -9106,7 +9250,7 @@ index 8bf724b8..596ee76d 100644
  /* "mp type set mode": the item's (by its name) */
  static void multiplayer_mode_set(struct widget_instance *widget)
  {
-@@ -2654,8 +2686,33 @@ static void gametype_setup_end(void);
+@@ -2654,8 +2688,33 @@ static void gametype_setup_end(void);
  static boolean gametype_setup_apply(void);
  static void gametype_setup_type(wchar_t *text);
  
@@ -9142,7 +9286,7 @@ index 8bf724b8..596ee76d 100644
  
  static void gametype_bank_read(short bank)
  {
-@@ -2665,15 +2722,48 @@ static void gametype_bank_read(short bank)
+@@ -2665,15 +2724,48 @@ static void gametype_bank_read(short bank)
  	multiplayer.bank_count = 0;
  	for (index = 0; index < multiplayer.gametype_count; index++)
  	{
@@ -9194,7 +9338,7 @@ index 8bf724b8..596ee76d 100644
  /* "mp profiles list initialize": on the gametype used last */
  static boolean gametype_list_initialize(struct widget_instance *list)
  {
-@@ -2681,8 +2771,7 @@ static boolean gametype_list_initialize(struct widget_instance *list)
+@@ -2681,8 +2773,7 @@ static boolean gametype_list_initialize(struct widget_instance *list)
  	short last, index;
  
  	multiplayer.gametype_count = ui_widget_port_gametypes(multiplayer.gametypes, MAXIMUM_GAMETYPES, &last);
@@ -9204,7 +9348,7 @@ index 8bf724b8..596ee76d 100644
  	for (index = 0; index < multiplayer.bank_count; index++)
  	{
  		if (multiplayer.bank[index] == last)
-@@ -2728,7 +2817,7 @@ static void gametype_list_update(struct widget_instance *list)
+@@ -2728,7 +2819,7 @@ static void gametype_list_update(struct widget_instance *list)
  	short row_index = 0, focused = NONE, count;
  
  	if (spinner && spinner->parameters.list.selected_index != multiplayer.bank_shown)
@@ -9213,7 +9357,7 @@ index 8bf724b8..596ee76d 100644
  	count = (short)MIN(multiplayer.bank_count, GAMETYPE_ROWS);
  	/* (the rows after the spinner's: scrolled as list_scroll does) */
  	for (row = list->child; row; row = row->next, row_index++)
-@@ -2781,9 +2870,8 @@ static void gametype_list_update(struct widget_instance *list)
+@@ -2781,9 +2872,8 @@ static void gametype_list_update(struct widget_instance *list)
  
  			if ((widget = named(description, "gametype_right_pic", 0)) != NULL)
  				widget->animation.current_frame_index = (short)engine;
@@ -9225,7 +9369,7 @@ index 8bf724b8..596ee76d 100644
  			text_set(named(description, "gametype_right_data", 0), text);
  		}
  	}
-@@ -3081,8 +3169,8 @@ static boolean server_start(void)
+@@ -3081,8 +3171,8 @@ static boolean server_start(void)
  	if (hosting_cooperative())
  	{
  		/* (as CO-OP OPTIONS left them: network.coop_friendly_fire, in
@@ -9236,7 +9380,7 @@ index 8bf724b8..596ee76d 100644
  		static char const *const friendly_fire_names[] = { "off", "on", "shields_only", "explosives_only" };
  		char const *friendly_fire = config_string("network.coop_friendly_fire");
  		short index;
-@@ -3097,6 +3185,7 @@ static boolean server_start(void)
+@@ -3097,6 +3187,7 @@ static boolean server_start(void)
  		multiplayer.cooperative_no_player_collisions = !config_boolean("network.coop_player_collisions");
  		network_game_server_port_set_cooperative_friendly_fire(multiplayer.cooperative_friendly_fire);
  		network_game_server_port_set_cooperative_player_collisions(!multiplayer.cooperative_no_player_collisions);
@@ -9244,7 +9388,7 @@ index 8bf724b8..596ee76d 100644
  	}
  	else if (!gametype_setup_apply())
  		return campaign_fail();
-@@ -3294,6 +3383,21 @@ static wchar_t const *game_type_name(long engine_type)
+@@ -3294,6 +3385,21 @@ static wchar_t const *game_type_name(long engine_type)
  	return engine_type == 0 ? L"CO-OP" : engine_names[PIN(engine_type, 0, 5)];
  }
  
@@ -9266,7 +9410,7 @@ index 8bf724b8..596ee76d 100644
  /* a map's name as the menus show it (a campaign level's too, hosted as
  network co-op; its scenario's name, if not one of theirs), from its
  scenario's path or name */
-@@ -3535,7 +3639,7 @@ static void lobby_browser_update(struct widget_instance *list)
+@@ -3535,7 +3641,7 @@ static void lobby_browser_update(struct widget_instance *list)
  		text_set(named(row, "server_item_server_name", 0), text);
  		map_display_name(game->map, text);
  		text_set(named(row, "server_item_map", 0), text);
@@ -9275,7 +9419,7 @@ index 8bf724b8..596ee76d 100644
  		usnprintf(text, ROW_TEXT_LENGTH - 1, L"%d/%d", game->player_count, game->maximum_player_count);
  		text_set(named(row, "server_item_players", 0), text);
  		/* (no ping yet: its host is reached only on joining) */
-@@ -3870,7 +3974,8 @@ static void browser_update(struct widget_instance *list)
+@@ -3870,7 +3976,8 @@ static void browser_update(struct widget_instance *list)
  		text_set(named(row, "server_item_server_name", 0), text);
  		game_map_name(game, text);
  		text_set(named(row, "server_item_map", 0), text);
@@ -9285,7 +9429,32 @@ index 8bf724b8..596ee76d 100644
  		usnprintf(text, ROW_TEXT_LENGTH - 1, L"%d/%d", game->player_count, game->maximum_player_count);
  		text_set(named(row, "server_item_players", 0), text);
  		text_set(named(row, "server_item_ping", 0), advertised_in_progress(game) ? L"LIVE" : L"");
-@@ -4039,6 +4144,24 @@ static boolean pause_end_game(void)
+@@ -4028,6 +4135,24 @@ static boolean profile_settings_save(struct widget_instance *widget)
+ 	return TRUE;
+ }
+ 
++/* "port profile save and end" (Settings' B and BACK, the profile being
++edited): its changes saved, as OK saves them, then editing ends and the
++previous screen comes back (the PC version's B dropped them; the settings'
++own screens have written theirs as their B was chosen) */
++static boolean profile_save_and_end(struct widget_instance *widget, boolean *widget_deleted)
++{
++	if (player_ui_get_edit_player_profile() && player_ui_edit_profile_is_dirty() && !player_ui_save_profile())
++	{
++		platform_log("menus: could not save the profile's changes");
++		return campaign_fail();
++	}
++	player_ui_end_editing_profile();
++	ui_play_audio_feedback_sound(SOUND_BACK);
++	ui_widget_port_go_back(widget);
++	*widget_deleted = TRUE;
++	return TRUE;
++}
++
+ /* "port pause end game" (the in-game pause menu's END GAME, the host's:
+ menu_tags.c's pause_patch): the game ends as its time limit would, its
+ players staying for the next (the carnage report, then the host's PICK GAME) */
+@@ -4039,6 +4164,24 @@ static boolean pause_end_game(void)
  	return TRUE;
  }
  
@@ -9310,7 +9479,7 @@ index 8bf724b8..596ee76d 100644
  /* ---- the lobby: the game's players (up to the port's 128), its map and
  gametype, the countdown */
  
-@@ -4404,11 +4527,14 @@ static void lobby_update(struct widget_instance *list)
+@@ -4404,11 +4547,14 @@ static void lobby_update(struct widget_instance *list)
  		short seconds = network_game_client_get_seconds_to_game_start(client);
  		char link[TEXT_FIELD_LENGTH];
  		wchar_t gametype[NUMBEROF(game->variant.human_readable_game_description) + 1];
@@ -9326,7 +9495,7 @@ index 8bf724b8..596ee76d 100644
  			seconds > 0 ? L"Starting in:" : game->machine_count < 2 ? L"Waiting for players" : L"");
  		text[NUMBEROF(text) - 1] = 0;
  		if (seconds > 0)
-@@ -4493,8 +4619,9 @@ static void preview_update(struct widget_instance *list)
+@@ -4493,8 +4639,9 @@ static void preview_update(struct widget_instance *list)
  	if (valid)
  	{
  		lobby_map_show(description, game->map_name);
@@ -9338,7 +9507,7 @@ index 8bf724b8..596ee76d 100644
  		text[NUMBEROF(text) - 1] = 0;
  		text_set_length(named(description, "lobby_game_data", 0), text, LOBBY_TEXT_LENGTH);
  		ustrncpy(name, game->game_name, NUMBEROF(game->game_name));
-@@ -4646,6 +4773,20 @@ struct gametype_option
+@@ -4646,6 +4793,20 @@ struct gametype_option
  
  static struct gametype_option const gametype_options[] =
  {
@@ -9359,7 +9528,7 @@ index 8bf724b8..596ee76d 100644
  	/* player options */
  	{ "number_of_lives_spinner", _option_long, VARIANT_FIELD(universal_variant.lives), 0, 4, { 0, 1, 3, 5 } },
  	{ "maximum_health_spinner", _option_health, 0, 0, 6, { 5, 10, 15, 20, 30, 40 } },
-@@ -4740,6 +4881,10 @@ static struct gametype_option const gametype_options[] =
+@@ -4740,6 +4901,10 @@ static struct gametype_option const gametype_options[] =
  		{ "5", "10", "15", "20", "30", "50" } },
  	/* (and the players' votes to kick: port/linux/game/network_votekick.c) */
  	{ "votekick_spinner", _option_setting, 0, 0, 2, { 0 }, "network.votekick", { "true", "false" } },
@@ -9370,7 +9539,7 @@ index 8bf724b8..596ee76d 100644
  	/* co-op's options (Server Setup's CO-OP OPTIONS: tools/port_settings.py's
  	COOP_SETUP_SCREENS; coop_enemies.c) */
  	{ "coop_friendly_fire_spinner", _option_setting, 0, 0, 4, { 0 }, "network.coop_friendly_fire",
-@@ -4752,6 +4897,8 @@ static struct gametype_option const gametype_options[] =
+@@ -4752,6 +4917,8 @@ static struct gametype_option const gametype_options[] =
  		{ "2", "4", "8", "16", "32" } },
  	{ "coop_player_collisions_spinner", _option_setting, 0, 0, 2, { 0 }, "network.coop_player_collisions",
  		{ "true", "false" } },
@@ -9379,7 +9548,7 @@ index 8bf724b8..596ee76d 100644
  	/* map sharing's (Server Setup's MAP SHARING: tools/port_settings.py's
  	MAP_SHARE_SETUP; map_share.c) */
  	{ "map_share_spinner", _option_setting, 0, 0, 2, { 0 }, "network.map_share", { "true", "false" } },
-@@ -5089,6 +5236,15 @@ static boolean gametype_options_save(struct widget_instance *widget)
+@@ -5089,6 +5256,15 @@ static boolean gametype_options_save(struct widget_instance *widget)
  	if (named(list, "op_team", 0))
  		vehicles_keep(list);
  	gametype_options_each(list, TRUE);
@@ -9395,7 +9564,7 @@ index 8bf724b8..596ee76d 100644
  	return TRUE;
  }
  
-@@ -5124,14 +5280,16 @@ static boolean gametype_setup_apply(void)
+@@ -5124,14 +5300,16 @@ static boolean gametype_setup_apply(void)
  static void gametype_setup_type(wchar_t *text)
  {
  	wchar_t name[NUMBEROF(gametype_edit.setup_variant.human_readable_game_description) + 1];
@@ -9413,7 +9582,7 @@ index 8bf724b8..596ee76d 100644
  		gametype_edit.setup_variant.universal_variant.teams ? L", TEAMS" : L"");
  	text[ROW_TEXT_LENGTH - 1] = 0;
  }
-@@ -5204,15 +5362,34 @@ static void gametype_edit_list_update(struct widget_instance *list)
+@@ -5204,15 +5382,34 @@ static void gametype_edit_list_update(struct widget_instance *list)
  
  			if ((widget = named(description, "gametype_right_pic", 0)) != NULL)
  				widget->animation.current_frame_index = (short)engine;
@@ -9451,7 +9620,7 @@ index 8bf724b8..596ee76d 100644
  /* "mp profile begin editing" (the list's custom activation: OK, a row's A) */
  static boolean gametype_edit_begin(void)
  {
-@@ -5279,6 +5456,27 @@ static void gametype_option_help(struct widget_instance *list)
+@@ -5279,6 +5476,27 @@ static void gametype_option_help(struct widget_instance *list)
  		visible_set(named(list, "op_primary_weapon", 0), custom);
  		visible_set(named(list, "op_secondary_weapon", 0), custom);
  	}
@@ -9479,7 +9648,7 @@ index 8bf724b8..596ee76d 100644
  	/* (CO-OP OPTIONS: the row of the amount of the extra enemies chosen,
  	PER PLAYER's or MULTIPLIER's, in the one place) */
  	if (named(list, "coop_extra_enemies_spinner", 0))
-@@ -5518,6 +5716,10 @@ boolean pc_menu_event_function_invoke(
+@@ -5518,6 +5736,10 @@ boolean pc_menu_event_function_invoke(
  		{
  			return pause_end_game();
  		}
@@ -9490,7 +9659,18 @@ index 8bf724b8..596ee76d 100644
  		else if (!strcmp(name, "player profile save changes"))
  		{
  			return profile_save_changes(widget, widget_deleted);
-@@ -5669,6 +5871,10 @@ boolean pc_menu_event_function_invoke(
+@@ -5526,6 +5748,10 @@ boolean pc_menu_event_function_invoke(
+ 		{
+ 			return profile_settings_save(widget);
+ 		}
++		else if (!strcmp(name, "port profile save and end"))
++		{
++			return profile_save_and_end(widget, widget_deleted);
++		}
+ 		else if (!strcmp(name, "direct ip connect go"))
+ 		{
+ 			return direct_link_from_clipboard();
+@@ -5669,6 +5895,10 @@ boolean pc_menu_event_function_invoke(
  		{
  			return coop_player2_choose(controller);
  		}
@@ -9501,7 +9681,7 @@ index 8bf724b8..596ee76d 100644
  		else if (!strcmp(name, "request del player profile"))
  		{
  			return profile_delete_request();
-@@ -5791,4 +5997,8 @@ void pc_menu_game_data_function_invoke(
+@@ -5791,4 +6021,8 @@ void pc_menu_game_data_function_invoke(
  		saved_game_list_update(widget);
  	else if (!strcmp(name, "port gamepad layout preview"))
  		profile_gamepad_layout(widget);
@@ -9511,7 +9691,7 @@ index 8bf724b8..596ee76d 100644
 +		playlist_edit_description(widget);
  }
 diff --git a/port/linux/game/menu_tags.c b/port/linux/game/menu_tags.c
-index 9414ea11..1d12157e 100644
+index 9414ea11..b8bf7700 100644
 --- a/port/linux/game/menu_tags.c
 +++ b/port/linux/game/menu_tags.c
 @@ -30,7 +30,8 @@ pictures, sounds and screens) are none, a missing picture drawn blank, and
@@ -9544,7 +9724,15 @@ index 9414ea11..1d12157e 100644
  	/* (Settings' OK: the Xbox's fails when the profile has no changes, the
  	settings' screens having written theirs to config.toml) */
  	"player profile save changes",
-@@ -408,6 +412,10 @@ static char const *const port_game_data_input_names[] =
+@@ -384,6 +388,7 @@ static char const *const port_function_names[] =
+ 	"port password init", "port password edit", "port password join", "port password back",
+ 	/* (Gamepads' OK in a single-player campaign: pause_settings_patch) */
+ 	"port profile settings save",
++	"port profile save and end",
+ 	/* (a new profile's screens: Settings' is then being edited, which the
+ 	Xbox's leaves to its own screens) */
+ 	"new campaign decision",
+@@ -408,6 +413,10 @@ static char const *const port_game_data_input_names[] =
  	/* (the profile settings' picture: the Xbox's of the button settings,
  	on Gamepad Setup's row) */
  	"port gamepad layout preview",
@@ -9555,7 +9743,7 @@ index 9414ea11..1d12157e 100644
  };
  
  static struct
-@@ -447,6 +455,8 @@ static struct
+@@ -447,6 +456,8 @@ static struct
  	boolean game_map;
  	/* a single-player campaign's map's, whose screens pause the game */
  	boolean campaign;
@@ -9564,7 +9752,7 @@ index 9414ea11..1d12157e 100644
  } build;
  
  /* ---------- private code */
-@@ -1526,23 +1536,38 @@ static long pause_quit_button(struct ui_widget_definition const *list, long quit
+@@ -1526,23 +1537,38 @@ static long pause_quit_button(struct ui_widget_definition const *list, long quit
  
  /* a button like the model (its look), its own text, each of the model's
  events (its A and Start) running the function and opening the widget (if
@@ -9606,7 +9794,7 @@ index 9414ea11..1d12157e 100644
  	/* (the game's memcpy asserts on a NULL source, even for nothing) */
  	if (model->event_handlers.count)
  		memcpy(handlers, model->event_handlers.address, model->event_handlers.count * sizeof(*handlers));
-@@ -1563,8 +1588,9 @@ static void *pause_button(struct cache_file_tag_instance *instances, struct ui_w
+@@ -1563,8 +1589,9 @@ static void *pause_button(struct cache_file_tag_instance *instances, struct ui_w
  }
  
  /* the list's buttons: SETTINGS (and the host's END GAME) put before LEAVE
@@ -9618,7 +9806,7 @@ index 9414ea11..1d12157e 100644
  static long pause_list_patch(struct cache_file_tag_instance *instances, struct ui_widget_definition *list, long quit,
  	boolean host, short *growth)
  {
-@@ -1581,17 +1607,21 @@ static long pause_list_patch(struct cache_file_tag_instance *instances, struct u
+@@ -1581,17 +1608,21 @@ static long pause_list_patch(struct cache_file_tag_instance *instances, struct u
  	if (!grown || settings_widget == NONE || spacing <= 0)
  		return 0;
  	tags[0] = next_tag();
@@ -9645,7 +9833,7 @@ index 9414ea11..1d12157e 100644
  	}
  	if (quit)
  		memcpy(grown, children, quit * sizeof(*grown));
-@@ -2024,8 +2054,9 @@ static void pause_campaign_patch(struct cache_file_tag_instance *instances)
+@@ -2024,8 +2055,9 @@ static void pause_campaign_patch(struct cache_file_tag_instance *instances)
  				pause_campaign_shift_prompts(definition, need);
  				pause_campaign_grow_box(definition, need);
  			}
@@ -9657,7 +9845,7 @@ index 9414ea11..1d12157e 100644
  		}
  		return;
  	}
-@@ -2040,6 +2071,14 @@ static boolean single_player_campaign_map(void)
+@@ -2040,6 +2072,14 @@ static boolean single_player_campaign_map(void)
  		game_connection() == _game_connection_local && !network_game_is_active() && !game_is_cooperative();
  }
  
@@ -9672,7 +9860,7 @@ index 9414ea11..1d12157e 100644
  /* whether display.menus asks for the PC version's menus: "pc" in any case
  (a value neither "pc" nor "xbox" is said once in the log, and is the Xbox's) */
  static boolean menus_pc_chosen(void)
-@@ -2066,10 +2105,11 @@ void menu_tags_loaded(
+@@ -2066,10 +2106,11 @@ void menu_tags_loaded(
  
  	boolean game_map = strcmp(map_name, "ui") != 0;
  	boolean campaign = game_map && single_player_campaign_map();
@@ -9686,7 +9874,7 @@ index 9414ea11..1d12157e 100644
  		!menus_pc_chosen())
  	{
  		return;
-@@ -2081,6 +2121,7 @@ void menu_tags_loaded(
+@@ -2081,6 +2122,7 @@ void menu_tags_loaded(
  	build.menus = menus;
  	build.game_map = game_map;
  	build.campaign = campaign;
@@ -9694,7 +9882,7 @@ index 9414ea11..1d12157e 100644
  	widget_count = menus->widget_count;
  	build.widget_tags = malloc((widget_count + 1) * sizeof(long));
  	build.text_tags = malloc((widget_count + 1) * sizeof(long));
-@@ -2163,7 +2204,7 @@ void menu_tags_loaded(
+@@ -2163,7 +2205,7 @@ void menu_tags_loaded(
  	if (game_map)
  	{
  		pause_patch(instances);
@@ -38360,7 +38548,7 @@ index c28a0f0b..0fe84fc6 100644
          out.append(f"\t{'return ' if ret != 'void' else ''}{call};")
          out.append("}")
 diff --git a/tools/ce_menus.py b/tools/ce_menus.py
-index be0bf6fc..afc13e22 100644
+index be0bf6fc..cb71f1d7 100644
 --- a/tools/ce_menus.py
 +++ b/tools/ce_menus.py
 @@ -71,13 +71,13 @@ LEFT_OUT = {
@@ -38380,6 +38568,16 @@ index be0bf6fc..afc13e22 100644
      # the browser's rows up under the column titles, into the place of the
      # scroll up button (hidden: the list does not scroll)
      **{("ui\\shell\\main_menu\\multiplayer_type_select\\join_game\\join_game_items_list",
+@@ -508,6 +508,9 @@ def widget_xml(tag: str, widget: dict, tags: Tags, functions: list, inputs: list
+                 handler_pairs.append(pair)
+         if handler["sound effect"]:
+             handler_pairs.append(("sound", handler["sound effect"]))
++        if (our_name(tag) == f"{port_settings.PE}/player_profile_edit_screen"
++                and EVENTS[handler["event type"]] in ("b", "back")):
++            handler_pairs = [handler_pairs[0], ("run", "port profile save and end")]
+         seen, unique = set(), []
+         for key, value in handler_pairs:
+             if key not in seen:
 diff --git a/tools/custom_edition_script_names.py b/tools/custom_edition_script_names.py
 index 9b8d927e..57e639fe 100644
 --- a/tools/custom_edition_script_names.py
@@ -61256,7 +61454,7 @@ index 27d15ead..c70b9985 100644
  	lobby_update(token, 3, 16);
  	check(publish_count == 1, "no publish sooner than 5 s after the last");
 diff --git a/tools/port_settings.py b/tools/port_settings.py
-index 6e8028f8..82904eab 100644
+index 6e8028f8..421126e9 100644
 --- a/tools/port_settings.py
 +++ b/tools/port_settings.py
 @@ -87,9 +87,9 @@ SCREENS = {
@@ -61271,7 +61469,21 @@ index 6e8028f8..82904eab 100644
              ("GLOW INTENSITY:", "display.shield_glow_intensity", [("DEFAULT", "default"), ("LIGHT SHOW", "light_show")],
               "Light Show: the shield glow three times as far,\nat full from a third of the flare.", None),
          ],
-@@ -373,7 +373,7 @@ def _placed(row: str, platform, members: list, places: dict) -> list:
+@@ -327,11 +327,12 @@ def _screen(folder: str, spec: dict, rows: list, list_inputs: list, list_handler
+     description), and the buttons"""
+     base = folder if folder.startswith("main_menu/") else f"{PE}/{folder}"
+     header, header_bitmap = spec["header"]
++    save = ' run="port settings save"' if folder in SCREENS else ""
+     lines = []
+     lines += _widget(f"{base}/{spec['screen']}",
+                      [("width", 640), ("height", 480), ("flags", "pass_unhandled_to_focused_child pause_game"),
+                       ("bitmap", "bitmaps/gradient")],
+-                     ['<on event="b" back="true"/>', '<on event="back" back="true"/>',
++                     [f'<on event="b"{save} back="true"/>', f'<on event="back"{save} back="true"/>',
+                       f'<child{attributes([("widget", f"{base}/{header}")])}/>',
+                       f'<child{attributes([("widget", f"{base}/options_menu")])}/>'])
+     lines += _widget(f"{base}/{header}", [("controller", 1), ("left", 35), ("top", 11), ("width", 605), ("height", 59),
+@@ -373,7 +374,7 @@ def _placed(row: str, platform, members: list, places: dict) -> list:
  
  
  def _setting_screen(folder: str, spec: dict) -> list:
@@ -61280,7 +61492,7 @@ index 6e8028f8..82904eab 100644
      rows, extra = [], []
      place = -1
      # (platform_places: each platform's rows in places of their own, with
-@@ -440,13 +440,15 @@ def _setting_screen(folder: str, spec: dict) -> list:
+@@ -440,13 +441,15 @@ def _setting_screen(folder: str, spec: dict) -> list:
                            ("font", "ui\\large_ui"), ("color", "#FF2896FF"), ("text_x", 13), ("text_y", 4)], [])
      extra += _button(f"{base}/button_defaults", 3, ['<on event="a" run="port settings defaults"/>',
                                                      '<on event="start" run="port settings defaults"/>'])
@@ -61300,7 +61512,7 @@ index 6e8028f8..82904eab 100644
                        [help_text.replace("\n", "\\n") for _, _, help_text, *_ in spec.get("categories", ())])
      return _screen(folder, spec, rows, ["port settings help"], [], extra)
  
-@@ -530,7 +532,70 @@ MT = "main_menu/multiplayer_type_select"
+@@ -530,7 +533,70 @@ MT = "main_menu/multiplayer_type_select"
  # and their helps after the five of its own (its helps are the rows' values'
  # in turn: menu_functions.c's gametype_option_help)
  SLAYER_EDIT = "main_menu/settings_select/multiplayer_setup/playlist_edit/slayer_edit"
@@ -61371,7 +61583,7 @@ index 6e8028f8..82904eab 100644
      # (Teamplay Options' voice chat and vote kick rows, after its own:
      # TEAMPLAY_ROWS)
      f"{TEAMPLAY_EDIT}/teamplay_options_labels": [(3, [label for _, label, *_ in TEAMPLAY_ROWS])],
-@@ -562,7 +627,7 @@ def LOADOUT_HELPS(slot: str) -> list:
+@@ -562,7 +628,7 @@ def LOADOUT_HELPS(slot: str) -> list:
  
  STRING_OVERRIDES.update({
      f"{MT}/multiplayer_options": ["JOIN GAME", "CREATE GAME", "INTERNET", "LAN", "DIRECT LINK", "EDIT GAMETYPES",
@@ -61380,7 +61592,7 @@ index 6e8028f8..82904eab 100644
      f"{MT}/multiplayer_option_descriptions": [
          "Browse the games on the\\nInternet.",
          "Join a multiplayer game on\\nyour LAN.",
-@@ -570,9 +635,11 @@ STRING_OVERRIDES.update({
+@@ -570,9 +636,11 @@ STRING_OVERRIDES.update({
          "Host a game on the Internet:\\nplayers join by its invite\\nlink or Discord.",
          "Host a game on your LAN\\nonly.",
          "Play the campaign with a\\nfriend in split screen:\\nplayer 2 on a gamepad.",
@@ -61393,7 +61605,7 @@ index 6e8028f8..82904eab 100644
      # (the PC's weapon sets, then the Xbox's NO GRENADES: menu_functions.c's
      # gametype_options maps them to the engine's)
      "main_menu/settings_select/multiplayer_setup/item_options_edit/item_options_labels": ["INFINITE GRENADES:", "WEAPON SET:", "VEHICLE SET:", "STARTING EQUIPMENT:",
-@@ -618,6 +685,17 @@ MAP_KIND_CHOOSER = "main_menu/new_select/list_item_0_map_kind"
+@@ -618,6 +686,17 @@ MAP_KIND_CHOOSER = "main_menu/new_select/list_item_0_map_kind"
  # changes to the PC version's widgets (by our names): attributes set, all
  # their handlers replaced, children added, game data inputs added
  WIDGET_PATCHES = {
@@ -61411,7 +61623,7 @@ index 6e8028f8..82904eab 100644
      # (the profile settings' picture: on Gamepad Setup's row, the profile's
      # button settings, BITMAP_FRAMES; menu_functions.c's
      # profile_gamepad_layout)
-@@ -639,9 +717,10 @@ WIDGET_PATCHES = {
+@@ -639,9 +718,10 @@ WIDGET_PATCHES = {
          f'<on event="start" run="mp type set mode" open="{MT}/join_game/join_game_screen"/>',
          '<on event="left_mouse" run="mouse emit accept event"/>',
      ]},
@@ -61424,7 +61636,7 @@ index 6e8028f8..82904eab 100644
      }},
      # (the Map screen's and New Game's lists: SINGLEPLAYER or MULTIPLAYER
      # maps, the first row's chooser's (_map_kind); B on the Map screen goes
-@@ -724,6 +803,7 @@ TITLES = {
+@@ -724,6 +804,7 @@ TITLES = {
      f"{MT}/join_game/header_direct_link": "DIRECT LINK",
      f"{MT}/join_game/header_password": "PASSWORD",
      f"{MT}/lobby/header_lobby": "GAME LOBBY",
@@ -61432,7 +61644,7 @@ index 6e8028f8..82904eab 100644
      f"{MT}/coop/header_player_2": "PLAYER 2 PROFILE",
      f"{MT}/lobby/header_add_player": "ADD PLAYER",
  }
-@@ -1052,6 +1132,12 @@ COOP_SETUP_SCREENS = [
+@@ -1052,6 +1133,12 @@ COOP_SETUP_SCREENS = [
              "Players bump into each other, as in the campaign.",
              "Players walk through each other, so that no one\\nblocks a doorway. The AI's characters still block.",
          ]),
@@ -61445,7 +61657,7 @@ index 6e8028f8..82904eab 100644
      ]),
      ("voice_options", "VOICE AND VOTING", "Voice chat and votes to kick a player, for this\\ngame.", TEAMPLAY_ROWS),
  ]
-@@ -1357,6 +1443,44 @@ def _coop() -> list:
+@@ -1357,6 +1444,44 @@ def _coop() -> list:
      return lines
  
  
@@ -61490,7 +61702,7 @@ index 6e8028f8..82904eab 100644
  def _item_options_extras() -> list:
      """Item Options' rows of the port's: the map's weapons (YES or NO), and
      the loadout, CATEGORY (the weapon set) or CUSTOM (each player's primary
-@@ -1389,6 +1513,52 @@ def _item_options_extras() -> list:
+@@ -1389,6 +1514,52 @@ def _item_options_extras() -> list:
      return lines
  
  
@@ -61543,7 +61755,7 @@ index 6e8028f8..82904eab 100644
  def _teamplay_options_extras() -> list:
      """Teamplay Options' rows of the port's: the host's voice chat
      (port/linux/game/network_voice.c) and vote kicks (network_votekick.c),
-@@ -1453,9 +1623,12 @@ def multiplayer_files() -> dict:
+@@ -1453,9 +1624,12 @@ def multiplayer_files() -> dict:
          f"{MT}/server_settings".replace("/", ".") + ".xml": head + _server_settings() + ["</menus>", ""],
          f"{MT}/lobby".replace("/", ".") + ".xml": head + _lobby() + ["</menus>", ""],
          f"{MT}/coop".replace("/", ".") + ".xml": head + _coop() + ["</menus>", ""],
